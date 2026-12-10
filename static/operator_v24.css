@@ -1,0 +1,16 @@
+button + button, button + .button, .button + button, .button + .button {margin-inline-start:5px}
+#mcPlayback fieldset{display:flex;flex-wrap:wrap;align-items:center;gap:5px;border:1px solid #a25886;border-radius:8px;margin:0;padding:5px 8px 8px}
+#mcPlayback button{margin:0}
+#mcPlayback small{color:#f7deed}
+#displayRouting label{display:flex;align-items:center;gap:8px;margin-block:8px}
+#displayRouting input[type=checkbox]{width:auto;margin:0;accent-color:#ff72d5}
+#showStart{min-width:320px;max-width:100%}
+#liveChannels{justify-content:center}
+body.display-tab > #teamDock{display:none}
+body.display-tab{padding-bottom:0!important}
+body.display-tab iframe.panel.active{max-height:100%!important}
+body > header:not(.bar){background:#191619!important;color:#fff!important;border-bottom:2px solid #ffda55!important;gap:10px!important}
+body > header h1,body > header > strong{font:700 clamp(18px,2.2vw,32px)/1.2 system-ui,sans-serif;letter-spacing:.02em}
+body > header h1 span{color:#f25ca6}
+body > header nav{display:flex;flex-wrap:wrap;gap:5px}
+#directChoices [aria-pressed=true]{border-color:#ff72d5;background:#653254}

@@ -1,0 +1,21 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bandaoke • Kiosk unlock</title><link rel="stylesheet" href="/static/style.css"><main style="max-width:480px"><div class="padAccessRow95"><strong>BANDAOKE</strong><button type="button" id="padRefresh95" aria-label="Refresh page and reconnect to show PC">Refresh</button><style>
+#padRefresh95{position:static!important;order:99;margin-left:auto!important;flex:0 0 auto;align-self:center;min-height:30px;padding:4px 10px;font:600 13px/1.2 sans-serif;white-space:nowrap;touch-action:manipulation}
+.padAccessRow95{display:flex;align-items:center;gap:8px;justify-content:space-between}
+</style><script>(function(){
+var button=document.getElementById('padRefresh95');
+if(/^(localhost|127\.0\.0\.1|\[::1\])$/i.test(location.hostname)){button.parentNode.removeChild(button);return}
+button.onclick=function(){
+ var page=window;
+ try{if(window.top.location.origin===location.origin)page=window.top}catch(e){}
+ var req=new XMLHttpRequest();
+ button.disabled=true;button.textContent='Checking…';
+ function retry(){button.disabled=false;button.textContent='Retry refresh'}
+ req.onload=function(){if(req.status>=200&&req.status<400)page.location.reload();else retry()};
+ req.onerror=req.ontimeout=retry;
+ req.open('GET',location.pathname+location.search+(location.search?'&':'?')+'refresh95='+Date.now(),true);
+ req.timeout=4000;req.send();
+};
+})();</script></div><section class="panel"><form id="login"><label>Password</label><input id="password" type="password" required autocomplete="off"><button class="primary wide" type="submit">Unlock kiosk</button></form><p id="msg" class="msg"></p></section></main><script>document.getElementById('login').onsubmit=async e=>{e.preventDefault();const r=await fetch('/api/kiosk/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:document.getElementById('password').value})});const j=await r.json();if(r.ok)location.href='/kiosk';else document.getElementById('msg').textContent=j.error}</script>
+<script src="/static/control_help95.js" defer></script>
+</html>
+<!-- Bandaoke workspace update V28 -->

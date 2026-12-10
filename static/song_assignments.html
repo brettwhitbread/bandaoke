@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bandaoke Song Assignments</title>
+<style>
+ body{color:#f4f4f6;background:#18181f;font:1rem system-ui;max-width:55rem;margin:2rem auto;padding:0 1rem}
+ a{color:#ff8bdc} select,input,button{font:inherit;padding:.45rem;margin:.25rem}
+ table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:.45rem;border-bottom:1px solid #555}
+ #status{min-height:2rem;color:#ff8bdc}dialog{max-width:90vw}
+</style>
+<nav><a href="/song-storage">Song Storage</a> · <a href="/static/band_leader_new.html">Band Leader</a></nav>
+<h1>Song Assignments</h1>
+<label>Saved song <select id="songs"></select></label>
+<p id="status" role="status"></p>
+<fieldset id="editor" disabled>
+ <legend>Assignments</legend>
+ <h2>Sources</h2>
+ <ul id="sources"></ul>
+ <h2>Channels and destinations</h2>
+ <table><thead><tr><th>Channel</th><th>Source</th><th>Output destination</th><th></th></tr></thead><tbody id="channels"></tbody></table>
+ <p>Enter SQ USB 1 through SQ USB 32 for native SQ playback. Changes take effect the next time the song is loaded in SQ mode.</p>
+ <button id="save">Save assignments</button>
+ <h2>Revision history</h2>
+ <label>Saved revision <select id="revisions"></select></label>
+ <button id="restore" disabled>Restore as new revision</button>
+</fieldset>
+<dialog id="assign"><form method="dialog">
+ <label>Channel name <input id="name" maxlength="120" required></label>
+ <button value="cancel" formnovalidate>Cancel</button><button value="assign">Assign</button>
+</form></dialog>
+<script src="/static/song_assignments.js" defer></script>
+
+<script src="/static/control_help95.js" defer></script>
+</html>

@@ -1,0 +1,49 @@
+BANDAOKE GUEST ROUTING - STAGING INSTALLATION
+==============================================
+
+DO NOT REPLACE THE CURRENT PUBLIC HOLDING WORKER YET.
+
+1. Staging Cloudflare Worker: bandaoke-origin-test (workers.dev only).
+   Paste worker.js into its editor and deploy.
+   Add bindings:
+      KV namespace BANDAOKE_STATE -> bandaoke-routing-state
+      Service binding HOLDING_PAGE -> bandaoke-page-assets
+   Add variables/secrets:
+      BANDAOKE_CALENDAR_URL (same as existing holding Worker)
+      BANDAOKE_API_KEY (same secret as existing holding Worker)
+      CF_ACCESS_CLIENT_ID (actual Cloudflare Access token client ID)
+      CF_ACCESS_CLIENT_SECRET (actual Cloudflare Access token client secret)
+      BANDAOKE_ROUTING_CONTROL_SECRET (new random, independent secret, 32+ characters)
+   Note: the token ID and secret must not be swapped.
+
+2. Windows gig PC: back up original server.py and static/mc.html.
+   Copy updated server.py and mc.html into the corresponding locations.
+   settings.html is unchanged and included for completeness.
+   Set environment variables for the Bandaoke server process:
+      BANDAOKE_ROUTING_CONTROL_URL=https://bandaoke-origin-test.white-fog-449d.workers.dev/__routing/control
+      BANDAOKE_ROUTING_CONTROL_SECRET=<same new secret as staging Worker>
+   Restart Bandaoke. If using a launcher/service, set variables in the launcher
+   environment, not merely in an unrelated command prompt.
+
+3. Tests (before any production route change):
+   https://bandaoke-origin-test.white-fog-449d.workers.dev/__routing/health
+   Open MC dashboard and verify routing status.
+   Set FORCE HOLDING; staging /guest should show branded holding page.
+   Set FORCE LIVE; staging /guest should show guest app while PC is running.
+   Confirm /mc and /api/state are 404 on staging.
+   Confirm guest requests can be closed independently using kiosk lock.
+   Stop the Bandaoke PC/tunnel: staging /guest should show holding page.
+   Restart PC and set AUTO. Check scheduled show behavior.
+
+4. Only after tests: replace code in existing bandaoke-holding-page Worker
+   with the tested router, transfer missing bindings and secrets, and preserve
+   its public route. Update Windows CONTROL_URL to the production Worker's
+   workers.dev control URL (or keep staging as controller only if both Workers
+   intentionally share KV and configuration).
+
+IMPORTANT:
+- The origin hostname must remain protected by Cloudflare Access Service Auth.
+- Never put the Access client secret or routing control secret in browser HTML.
+- Google Apps Script must expose startUTC and endUTC in the *deployed* web app.
+- The calendar API must include currently active shows, not just future starts.
+- No live deployment is performed by these files.

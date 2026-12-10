@@ -1,0 +1,68 @@
+﻿# ============================================================
+# Bandaoke - Git exclusions
+# ============================================================
+
+# Live Bandaoke data - NEVER COMMIT
+Data/
+
+# Python environment / runtime
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Runtime logs
+*.log
+*.log.*
+logs/
+
+# Bandaoke backups / rollback archives
+backup-*/
+patch-backups/
+.bandaoke-versions/
+PC-timing-backup-*/
+transport-backup-*/
+
+# Historical/manual backup files
+*.bak
+*.backup
+*.old
+*.orig
+
+# Databases - safety catch
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+
+# Secrets / credentials / keys
+*.pem
+*.key
+*.p12
+*.pfx
+.env
+.env.*
+*secret*
+*credentials*
+
+# Large installers / bundled binaries
+*.exe
+
+# Python package binaries
+*.whl
+
+# Temporary files
+*.tmp
+*.temp
+~$*
+Thumbs.db
+.DS_Store
+
+# IDE/editor files
+.vscode/
+.idea/
+
+# Local development settings
+dev_settings.json

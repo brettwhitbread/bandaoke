@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en" class="bandaoke-operator leader-theme"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bandaoke · Band Leader</title><link rel="stylesheet" href="/static/leader_loading_v28.css"><link rel="stylesheet" href="/static/layout_v27.css"><link rel="stylesheet" href="/static/layout_v26.css"><link rel="stylesheet" href="/static/layout_v25.css"><link rel="stylesheet" href="/static/operator_v24.css">
+<style>
+:root{color-scheme:dark;font:14px system-ui,Segoe UI,Arial;background:#0c101b;color:#f5f5fc;--pink:#ff72d5}
+*{box-sizing:border-box}body{margin:0 auto;max-width:1440px;padding:16px}header,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{justify-content:space-between;margin-bottom:16px}
+h1{font-size:20px;margin:0;color:var(--pink)}h2{font-size:16px;margin:0}.muted{color:#a9b6d0;font-size:12px}.card{border:1px solid #38435c;border-radius:12px;background:#171e31;padding:14px;margin-bottom:12px}
+button,select,input{font:inherit;color:white;background:#232d45;border:1px solid #53617c;border-radius:8px;padding:8px 10px;min-height:38px}
+button{cursor:pointer}button:hover{border-color:#ff72d5}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #ff72d5}
+button:disabled{opacity:.45;cursor:default}.primary{background:#873362;border-color:#ef72c0}
+label{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:#b9c9e2}
+#song{min-width:210px;max-width:330px}#instrument{flex:1 1 220px;min-width:150px;max-width:500px}
+.controls{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:12px 0}.controls select{max-width:100%}
+.group{display:inline-flex;gap:4px;align-items:center}.group button{min-width:36px}
+#canvasWrap{position:relative;background:#0b1527;border:1px solid #ed73be;border-radius:9px;overflow:hidden;height:396px}
+#flow{display:block;width:100%;height:100%}
+#playhead{position:absolute;left:30%;top:0;bottom:0;border-left:2px solid #ff72d5;pointer-events:none}
+#playhead span{position:absolute;top:5px;left:5px;font-size:10px;color:#ff9ce0;white-space:nowrap}
+#position{width:100%;accent-color:#ff72d5}#status{color:#f5c78a;min-height:20px;margin-top:8px}
+#meta{font-size:12px;color:#b7c8e1}.value{font-variant-numeric:tabular-nums;font-weight:700}
+footer{font-size:11px;color:#9daec8;margin-top:10px}
+@media(max-width:700px){body{padding:8px}#canvasWrap{height:330px}.controls{gap:5px}#song{min-width:150px}}
+</style><style id="band-leader-flow-legibility">
+.controls:has(#bpmValue){
+ flex-wrap:nowrap;gap:5px;max-width:100%;overflow-x:auto;
+}
+.controls:has(#bpmValue)>*{flex:none;white-space:nowrap}
+.controls:has(#bpmValue)>label:first-child{flex:1 1 200px;min-width:130px;max-width:500px}
+.controls #instrument{min-width:0;width:0;flex:1 1 auto}
+.controls select,.controls button{padding-inline:6px}
+.controls .group{gap:3px}
+.controls .group button{min-width:30px}
+.controls [hidden]{display:none}
+@media(max-width:1250px){
+ .controls:has(#bpmValue){gap:4px}
+ .controls label{gap:3px}
+ .controls select,.controls button{padding-inline:4px}
+}
+</style>
+<style>#songSectionStrip span{position:absolute;text-align:center;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;border-right:1px solid #babdd8;font:600 12px/28px system-ui;color:white}</style><style>
+ #leaderShow [hidden]{display:none!important}
+ #leaderShow .row:has(#showAudioMs){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr));gap:14px 24px}
+ #leaderShow label:has(output){display:grid;grid-template-columns:1fr auto;align-items:center}
+ #leaderShow label:has(output) input{grid-column:1/-1;grid-row:2;width:100%;margin:0;padding:0}
+ #leaderShow label:has(output) output{grid-column:2;grid-row:1;font-variant-numeric:tabular-nums}
+ </style><style>
+#transportControls {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin: 5px 0;
+  padding: 3px;
+  overflow-x: auto;
+  white-space: nowrap;
+}
+#transportControls > .row { display: contents; }
+#transportControls button, #transportControls select {
+  font-size: 12px;
+  padding: 5px 7px;
+  min-height: 34px;
+}
+#transportControls button, #transportControls span { flex: none; }
+#transportControls label { min-width: 0; flex: 0 1 auto; }
+#manualSong { min-width: 82px; width: 135px; max-width: 100%; }
+#nativeOutput { width: 120px; min-width: 92px; }
+</style><style>#transportControls { justify-content: space-between; gap: clamp(8px, 1vw, 18px); }
+#showClockGroup { display:inline-flex; align-items:baseline; gap:.4em; white-space:nowrap; font-variant-numeric:tabular-nums; }
+#leaderShow #showFinish.ready-to-complete:enabled { background:#ffda57; border-color:#ffeaa1; color:#211900; font-weight:700; }
+#canvasWrap #playhead {border:0;width:0;background:transparent}
+#canvasWrap #playhead span { color:white; text-shadow:0 1px 3px #160e1f; }
+#position { appearance:none; padding:0; border:0; background:transparent; cursor:pointer; }
+#position::-webkit-slider-runnable-track { height:7px; border-radius:8px; background:linear-gradient(to right,rgba(255,114,213,.685) var(--elapsed,0%),#394056 var(--elapsed,0%)); }
+#position::-webkit-slider-thumb { appearance:none; width:15px; height:15px; margin-top:-4px; border:1px solid white; border-radius:50%; background:#ffade8; }
+#position::-moz-range-track { background:#394056; height:7px; border-radius:8px; }
+#position::-moz-range-progress { background:rgba(255,114,213,.685); height:7px; }
+#position::-moz-range-thumb { background:#ffade8; border:1px solid white; border-radius:50%; }
+</style><style>
+#liveChannels{display:flex;gap:8px;flex-wrap:wrap;margin:7px 0}
+#liveChannels button{border-color:#ff72d5}
+#liveChannels .muted-channel{background:#272d3d;color:#b5bdcf;border-color:#737d92}
+#showStart[aria-busy=true]::after{content:"";display:inline-block;width:.85em;height:.85em;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;margin-left:.5em;animation:leader-spin .8s linear infinite}
+@keyframes leader-spin{to{transform:rotate(360deg)}}
+</style><style>#showClockGroup{order:1}#leaderShow #showNotice{order:2;margin-inline-start:auto;text-align:right;overflow-wrap:anywhere}</style><style>.pad-mode .group:has(#keyDown) button,.pad-mode .group:has(#bpmDown) button,.pad-mode #leaderShow,.pad-mode header button,.pad-mode #songSectionStrip,.pad-mode #canvasWrap~.row,.pad-mode #trace,.pad-mode #status{display:none!important}</style><style>#liveChannels button{box-sizing:border-box;width:var(--channel-width);flex:0 0 var(--channel-width);padding-inline:8px;font-family:inherit;font-weight:inherit;line-height:1.12;overflow-wrap:anywhere;box-sizing:border-box;width:var(--channel-width);flex:0 0 var(--channel-width);min-width:0;padding-inline:8px;white-space:normal;overflow-wrap:anywhere;min-height:38px}</style><style>.musician-new.pad-mode #songSectionStrip:not([hidden]){display:block!important}</style><style>#liveChannels{align-items:flex-start}.volume-cell{display:grid;width:var(--channel-width);gap:4px}.volume-cell input{width:100%;margin:0;display:none}#liveChannels.volumes-open .volume-cell input{display:block}</style><link rel="stylesheet" href="/static/mixer_v36.css"><script id="pad-page-refresh95">
+(function(){
+ function mount(){
+  if(!navigator.maxTouchPoints&&!('ontouchstart' in window)&&!navigator.standalone)return;
+  if(/^(localhost|127\.0\.0\.1|\[::1\])$/i.test(location.hostname))return;
+  var title=document.querySelector('h1');
+  if(!title||document.getElementById('padRefresh95'))return;
+  var row=document.createElement('div');
+  row.className='padRefreshRow95';
+  title.parentNode.insertBefore(row,title);
+  row.appendChild(title);
+  if(row.parentNode.tagName==='DIV'&&row.parentNode.parentNode.tagName==='HEADER')row.parentNode.classList.add('padRefreshHost95');
+  var button=document.createElement('button');
+  button.id='padRefresh95';button.type='button';button.textContent='Refresh';
+  button.setAttribute('aria-label','Refresh this page and reconnect to the show PC');
+  row.appendChild(button);
+  button.onclick=function(){
+   var page=window;
+   try{if(window.top.location.origin===location.origin)page=window.top}catch(e){}
+   var request=new XMLHttpRequest();
+   button.disabled=true;button.textContent='Checking…';
+   function retry(){button.disabled=false;button.textContent='Retry refresh'}
+   request.onload=function(){if(request.status>=200&&request.status<400)page.location.reload();else retry()};
+   request.onerror=request.ontimeout=retry;
+   request.open('GET','/static/layout_v26.css?refresh95='+Date.now(),true);
+   request.timeout=4000;request.send();
+  };
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount);else mount();
+})();
+</script><style>
+.padRefreshRow95{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0;flex:1 1 auto}
+header>.padRefreshHost95{flex:1 1 auto;min-width:0}
+.padRefreshRow95 h1{min-width:0;flex:1 1 auto}
+#padRefresh95{position:static;flex:0 0 auto;margin:0 0 0 auto;padding:4px 9px;min-height:28px;font:600 13px/1.15 sans-serif;white-space:nowrap;touch-action:manipulation}
+</style><style id="bandaoke-device-section-strip-v1">
+/* The pad stylesheet hid this row on the device Band Leader page. */
+html.pad-mode #songSectionStrip:not([hidden]){display:block!important}
+</style>
+<style id="dynamic-channel-row">
+#liveChannels#liveChannels {display:flex!important;box-sizing:border-box;width:100%!important;min-width:0;justify-content:center!important;flex-flow:row wrap!important;gap:8px!important}
+#liveChannels#liveChannels>.volume-cell {display:grid!important;grid-template-columns:minmax(0,1fr)!important;justify-items:center;flex:0 1 auto!important;width:max-content!important;min-width:0!important;max-width:100%!important}
+#liveChannels#liveChannels button {box-sizing:border-box;width:max-content!important;min-width:0!important;max-width:100%!important;flex:0 1 auto!important;padding-inline:10px!important;font-size:inherit!important;white-space:normal!important;overflow-wrap:anywhere!important}
+#liveChannels#liveChannels .volume-cell input[type=range] {width:44px!important;max-width:100%!important}
+</style></head><body>
+<header><div><h1>BANDAOKE <span>BAND LEADER</span></h1></div></header>
+<section class="card" id="leaderShow">
+ <div class="row"><strong>Show transport</strong><span id="showCurrent" role="status">Connecting to MC…</span><div id="showNotice" role="status"></div><span id="showClockGroup"><span id="time" class="value">0:00.0</span><span id="duration" class="muted"></span></span></div>
+ <div id="transportControls"><div class="row"><select hidden id="song"></select><label>Saved song <select id="manualSong"></select></label><button id="manualLoad">Load</button><button id="followMC" hidden>Follow MC queue</button></div>
+ <div class="row" style="margin:10px 0"><button id="showIntro" disabled>Play intro</button><button id="showStart" class="primary" disabled>Start song · waiting for MC</button><button id="showZero" disabled>Go to 0:00</button><button id="showFinish" disabled>Complete performance</button></div>
+ <div class="row"><button hidden id="toggle" class="primary">▶ Preview</button><button hidden id="reset">Stop / BAR −2</button><button id="nativeToggle" title="Use Rubber Band with the selected local audio output">Enable Native Audio</button> <select id="nativeOutput" aria-label="Native output"><option value="headphones">Headphones</option><option value="sq">SQ USB assigned outputs</option></select>
+ </div></div><input id="position" type="range" min="0" max="240" step=".001" value="0" aria-label="Song position">
+
+ 
+ <details><summary>Intro and output timing</summary><div class="row"><span id="showIntroName"></span></div>
+ <div class="row"><label>Audio stem delay (PC / wired Flow follows) <input id="showAudioMs" type="range" min="0" max="1000" step="1" value="0"><output>0 ms</output></label><label>HDMI video added delay <input id="showVideoMs" type="range" min="0" max="500" step="1" value="0"><output>0 ms</output></label><label>Wi-Fi pad added delay <input id="showFlowMs" type="range" min="0" max="500" step="1" value="0"><output>0 ms</output></label></div>
+ <div class="row"><button id="showVideo">Open main output</button><button id="showMusician">Open wired Flow</button><a href="/static/band_leader_new.html?musician-pad" target="_blank">Musician pad display</a><span id="showRoute"></span></div></details>
+ <div style="margin-top:12px" id="liveChannels" role="group" aria-label="Playback channels"></div>
+</section>
+
+
+<section class="card">
+ <div class="row"><strong id="songTitle">Select a saved song</strong><span id="meta"></span></div>
+ <div class="controls">
+ <label>Instrument <select id="instrument"><option>No instrument loaded</option></select></label>
+ <label>View <select id="view"><option value="combined">Chords &amp; Lyrics</option><option value="notes">Notes</option><option value="tab">Tab</option><option value="chords">Chords</option><option value="all">All</option></select></label>
+ <label>Difficulty <select id="difficulty"><option value="full">Full</option><option value="moderate">Moderate</option><option value="basic">Basic</option></select></label>
+ <label>Visible bars <select id="bars"><option>4</option><option selected>6</option><option>8</option><option>10</option><option>12</option><option>16</option></select></label>
+ <div class="group"><button id="smaller" title="Decrease text size" aria-label="Decrease text size" style="font-size:14px;font-weight:800">A</button><button id="bigger" title="Increase text size" aria-label="Increase text size" style="font-size:22px;font-weight:800">A</button><span id="fontValue" class="muted">220%</span></div>
+ <div class="group"><button id="keyDown" aria-label="Lower key">−</button><span>Key <b id="keyValue" title="Concert key of the backing track">—</b></span><button id="keyUp" aria-label="Raise key">+</button></div>
+ <div class="group"><button id="bpmDown" title="Decrease tempo by 1 BPM without changing pitch">−</button><span id="bpmValue" class="value">121 BPM</span><button id="bpmUp" title="Increase tempo by 1 BPM without changing pitch">+</button></div>
+ </div>
+ <div id="canvasWrap"><canvas id="flow"></canvas></div>
+ <div id="songSectionStrip" aria-label="Song sections" style="position:relative;height:28px;margin-top:4px;overflow:hidden;background:#101728"><div></div><b aria-hidden="true" style="position:absolute;inset:0 auto 0 0;width:0;background:rgba(255,114,213,.601);pointer-events:none"></b></div>
+ <div id="trace" style="font-size:11px;color:#9db0cc;margin:7px 0" aria-live="polite"></div><div id="status" role="status">Loading saved song library…</div>
+ 
+</section>
+
+<section class="card"><strong>Next four songs</strong><div id="remoteQueue" aria-live="polite"></div></section>
+<p id="remoteFeedback" role="status" hidden></p>
+<script src="/static/console83-flow.js?v=manual-chord-strum2"></script>
+<script src="/static/console83.js?v=padSmooth1"></script>
+
+<script src="/static/control_help95.js" defer></script>
+</body></html>

@@ -1,0 +1,128 @@
+<!doctype html><html lang="en" class="bandaoke-operator"><head><script src="/static/operator_stream_v70.js"></script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bandaoke Workspace</title><link rel="stylesheet" href="/static/layout_v26.css"><link rel="stylesheet" href="/static/operator_v24.css"><style>html,body{height:100%;margin:0;background:#0b0d17;color:#fff;font-family:Arial,sans-serif}body{display:flex;flex-direction:column}.bar{display:flex;align-items:center;gap:8px;padding:9px 12px;background:#111522;border-bottom:1px solid #363345}.brand{color:#ff72d5;font-weight:800;white-space:nowrap}.tabs{display:flex;gap:5px;overflow-x:auto;flex:1}.tabs button{white-space:nowrap;border:1px solid #44465a;border-radius:7px;background:#222536;color:#eee;padding:9px 12px;cursor:pointer}.tabs button[aria-selected=true]{background:#ff72d5;color:#16121b;border-color:#ff72d5;font-weight:bold}.panels{position:relative;flex:1;min-height:0}.panel{position:absolute;inset:0;width:100%;height:100%;border:0;background:#0b0d17;display:none}.panel.active{display:block}@media(max-width:650px){.bar{flex-direction:column;align-items:stretch}.brand{font-size:13px}}
+</style><style data-live-flow-layout>#page-band-leader-new.panel:not(.active){display:block;visibility:hidden;pointer-events:none;z-index:-1}</style><script defer data-role="workspace" src="/static/team_chat_v13.js?v=53"></script><style>body:has(#teamDock) iframe:not([hidden]){max-height:calc(100dvh - var(--dock-height,52px))}</style><style>body.mc-open>#teamDock{display:none}body.mc-open{padding-bottom:0}body.mc-open iframe#page-mc{max-height:100%}</style><script defer src="/static/pad_links_v75.js"></script><style id="song-manager-single-scrollbar">
+html:has(body > #panels > #page-song-import.active) {
+  overflow: hidden;
+}
+body:has(> #panels > #page-song-import.active) {
+  box-sizing: border-box;
+  padding-bottom: 0;
+}
+body:has(> #panels > #page-song-import.active):has(> #teamDock) {
+  padding-bottom: var(--dock-height, 70px);
+}
+body > #panels > #page-song-import.active {
+  max-height: 100%;
+}
+</style></head><body><header class="bar"><nav class="tabs" role="tablist" aria-label="Bandaoke workspace tabs"><button type="button" role="tab" data-tab="mc" aria-selected="false">MC Control</button><button type="button" role="tab" data-tab="library" aria-selected="false">Song Library</button><button type="button" role="tab" data-tab="settings" aria-selected="false">Settings</button><button type="button" role="tab" data-tab="musician-new" aria-selected="false">Musician</button><button type="button" role="tab" data-tab="band-leader-new" aria-selected="false">Band Leader</button><button type="button" role="tab" data-tab="song-import" aria-selected="false">Song Manager</button><button type="button" role="tab" data-tab="guest" aria-selected="false">Guest</button><button type="button" role="tab" data-tab="kiosk" aria-selected="false">Kiosk</button><button type="button" role="tab" data-tab="output" aria-selected="false">Queue Display</button><button type="button" role="tab" data-tab="stage-output" aria-selected="false">Camera</button><button type="button" role="tab" data-tab="song-output" aria-selected="false">Song Output</button></nav></header><main class="panels" id="panels"></main><script>
+
+const pages={'musician-new':'/static/musician_new.html','band-leader-new':'/static/band_leader_new.html','mc':'/workspace/mc','library':'/library','settings':'/settings','song-import':'/static/song_multitrack.html','guest':'/guest','kiosk':'/kiosk','output':'/output','stage-output':'/stage-output','song-output':'/song-output'};
+const panels=document.getElementById('panels');
+let pendingEditorSong=null;
+let editorReady=false;
+let editorFrame=null;
+let active='';
+function installFrame(frame){
+  try {
+    const doc=frame.contentDocument, win=frame.contentWindow;
+    if(!doc || !win)return;
+    // Workspace owns navigation; embedded pages keep their standalone layout elsewhere.
+    const style=doc.createElement('style');
+    style.id='bandaoke-workspace-hide-embedded-tabs';
+    style.textContent='nav.operator-tabs, header nav.operator-tabs { display:none !important; }';
+    (doc.head||doc.documentElement).appendChild(style);
+    // Intercept navigation at capture phase, including links from older builds.
+    doc.addEventListener('click',event=>{
+      const link=event.target.closest?.('a');
+      if(!link)return;
+      const label=(link.textContent||'').trim().toLowerCase();
+      const names={'mc control':'mc','song library':'library','settings':'settings','band leader':'band-leader','musician':'musician','song import':'song-import','song manager':'song-import','guest':'guest','kiosk':'kiosk','queue display':'output','stage display':'stage-output','camera':'stage-output','song output':'song-output'};
+      const tab=names[label];
+      if(tab && (link.closest('nav')||link.classList.contains('tab-link'))){
+        event.preventDefault();event.stopImmediatePropagation();showTab(tab);
+      }
+    },true);
+    doc.addEventListener('click',e=>{
+      const a=e.target.closest?.('a[href]');if(!a||a.target==='_blank'||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+      const u=new URL(a.href,location.href);
+      if(u.origin!==location.origin)return;
+      const tab=Object.keys(pages).find(k=>pages[k]===u.pathname);
+      if(tab){e.preventDefault();showTab(tab);}
+    },true);
+  }catch(err){console.error('Bandaoke frame setup failed',err)}
+}
+function showTab(key,update=true){
+  if(key==='musician'||key==='band-leader')key+='-new';
+  document.body.classList.toggle('mc-open',key==='mc');
+  document.body.classList.toggle('display-tab',['guest','kiosk','output','stage-output','song-output'].includes(key));
+  if(!Object.prototype.hasOwnProperty.call(pages,key))key='mc';
+  const frame=ensurePanel(key,'page-'+key);
+  if(key==='song-import')editorFrame=frame;
+  panels.querySelectorAll('.panel').forEach(f=>{
+    const visible=f===frame;
+    f.classList.toggle('active',visible);
+    f.setAttribute('aria-hidden',String(!visible));
+  });
+  active=key;
+  document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===key)));
+  if(update)history.replaceState(null,'','/workspace#'+key);
+}
+function ensurePanel(key,id){
+  let frame=document.getElementById(id);
+  if(!frame){
+    frame=document.createElement('iframe');frame.allowFullscreen=true;frame.setAttribute('allow','fullscreen');frame.id=id;frame.className='panel';
+    frame.title=key==='song-import'?'Song Manager':key;frame.src=pages[key];
+    frame.addEventListener('load',()=>installFrame(frame));
+    panels.appendChild(frame);
+  }
+  return frame;
+}
+document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
+window.addEventListener('message',e=>{if(e.origin===location.origin&&e.data?.type==='bandaoke-tab')showTab(e.data.tab)});
+// Send Library selections to the main Song Manager editor once its listener is ready.
+function sendEditorSelection(){
+  if(!editorReady||!pendingEditorSong)return;
+  editorFrame.contentWindow.postMessage({type:'bandaoke-load-library-song',id:pendingEditorSong},location.origin);
+  pendingEditorSong=null;
+}
+window.addEventListener('message',event=>{
+  if(event.origin!==location.origin)return;
+  if(event.source===editorFrame?.contentWindow&&event.data?.type==='bandaoke-editor-ready'){
+    editorReady=true;sendEditorSelection();return;
+  }
+  const libraryFrame=document.getElementById('page-library');
+  if(!libraryFrame||event.source!==libraryFrame.contentWindow||event.data?.type!=='bandaoke-edit-song')return;
+  if(!Number.isSafeInteger(event.data.id)||event.data.id<1)return;
+  pendingEditorSong=event.data.id;
+  showTab('song-import');sendEditorSelection();
+});
+const linkedSong=Number(new URLSearchParams(location.search).get('edit-song'));
+if(Number.isSafeInteger(linkedSong)&&linkedSong>0){
+  pendingEditorSong=linkedSong;
+}
+window.addEventListener('hashchange',()=>showTab(location.hash.slice(1),false));
+showTab(linkedSong>0?'song-import':location.hash.slice(1)||'mc',false);
+if(['localhost','127.0.0.1','[::1]'].includes(location.hostname)){
+  ensurePanel('band-leader-new','page-band-leader-new');
+}
+</script>
+
+<script src="/static/control_help95.js" defer></script>
+</body></html>
+<!-- Bandaoke transport V13 -->
+
+<!-- Bandaoke MC update V20 -->
+
+<!-- Bandaoke MC update V22 -->
+
+<!-- Bandaoke workspace update V23 -->
+
+<!-- Bandaoke workspace update V24 -->
+
+<!-- Bandaoke workspace update V25 -->
+
+<!-- Bandaoke workspace update V26 -->
+
+<!-- Bandaoke workspace update V27 -->
+
+<!-- Bandaoke workspace update V28 -->

@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en">
+<head><script src="/static/operator_stream_v70.js"></script>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bandaoke · Song Output</title><link rel="stylesheet" href="/static/qr_v24.css"><link rel="stylesheet" href="/static/qr_v26.css"><link rel="stylesheet" href="/static/qr_v27.css"><link rel="stylesheet" href="/static/qr_v28.css"><link rel="stylesheet" href="/static/qr_v29.css"><link rel="stylesheet" href="/static/refinements_v30.css"><link rel="stylesheet" href="/static/workflow_v31.css">
+<link rel="stylesheet" href="/static/style.css">
+<style>
+body{margin:0;background:#000;color:white;overflow:hidden}
+.out{width:100%;max-width:none;margin:0;box-sizing:border-box;padding:0!important;background:#000}
+video,#queueDisplay{position:absolute;inset:0;width:100%;height:100%;border:0;object-fit:contain}
+[hidden]{display:none!important}
+.out .show-qr{top:2vh!important;bottom:auto!important}
+#songCaption{position:absolute;inset:auto 4% 7%;margin:0;padding:.6em;background:#11192add;text-align:center;font:bold clamp(20px,4vw,76px) system-ui;white-space:pre-line}
+#popout{position:absolute;left:12px;top:12px;z-index:5}
+</style>
+<style>body .out #songCaption,body .out #songGuest{background:transparent;text-shadow:0 2px 5px black}</style><style>body.intro-output .out #songGuest{top:15%}body.intro-output .out #songCaption{top:80%}</style>
+<style id="bandaoke-intro-layout">
+body.intro-output .out #songGuest,
+body.intro-output .out #songCaption {
+  position: absolute;
+  transform: none;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  text-shadow: 0 2px 5px black;
+  text-align: center;
+  font: bold var(--intro-fit, 4vh)/1 system-ui, sans-serif;
+  white-space: nowrap;
+  overflow: hidden;
+  z-index: 3;
+}
+body.intro-output .out #songGuest {
+  inset: var(--intro-guest-top, 2%) auto auto 2%;
+  width: var(--intro-guest-width, 74%);
+  height: var(--intro-guest-height, 15vh);
+  display: grid;
+  align-content: center;
+}
+body.intro-output .out #songCaption {
+  inset: var(--intro-song-top, 75%) 2% auto;
+  height: var(--intro-song-height, 23vh);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: .11em;
+}
+body.intro-output .out #songTitle,
+body.intro-output .out #songArtist {
+  display: block;
+}
+body.intro-output .out #songArtist {
+  color: #ff72d5;
+}
+</style>
+
+
+
+<style id="bandaoke-intro-layout-v3">
+body.intro-output .out #songGuest,
+body.intro-output .out #songCaption {
+  position: absolute;
+  transform: none;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  text-shadow: 0 2px 5px black;
+  text-align: center;
+  font: bold var(--intro-fit, 4vh)/1 system-ui, sans-serif;
+  white-space: nowrap;
+  overflow: hidden;
+  z-index: 3;
+}
+body.intro-output .out #songGuest {
+  inset: var(--intro-guest-top, 2%) auto auto var(--intro-guest-left, 2%);
+  width: var(--intro-guest-width, 96%);
+  height: var(--intro-guest-height, 15vh);
+  display: grid;
+  align-content: center;
+}
+body.intro-output .out #songCaption {
+  inset: var(--intro-song-top, 75%) 2% auto;
+  height: var(--intro-song-height, 23vh);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: .11em;
+}
+body.intro-output .out #songTitle,
+body.intro-output .out #songArtist {
+  display: block;
+}
+body.intro-output .out #songArtist {
+  color: #ff72d5;
+}
+</style>
+</head>
+<body>
+<main class="out output-video-qr">
+ <video id="songVideo" muted playsinline preload="auto" hidden></video>
+ <p id="songCaption" role="status"><span id="songTitle">Waiting for Band Leader</span><span id="songArtist" hidden></span></p><p id="songGuest" hidden></p>
+ <a id="popout" class="button" href="/song-output?main" target="_blank" rel="noopener" hidden>Open Song Output in new tab</a>
+ <div class="show-qr"><img alt="Scan to request a song" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAASgAAAEoAQAAAADDfFG0AAABrUlEQVR4nO1ZMY7DMAwjD/n/l3kDJV+ULh0OkQZpieESKEHYNG1R+KJ+vgEtalGLWtSrqAsA6LEICBQIQGe2hddU1AXAmsBqeQxRZ3Yu+y69rJXlusnGUHIs+za9XJRAAWB8+3hNRRW9BDBsq8g1ln2bXqEOYecCQZ3Zuey79IqjkKIIgIJ4Zlt4TUWVfWe3B0SvskZeo1EECZLKLIFIYQQ3T5SKZXQSamQuZbAwYCr7rvVFASIFkM5eAqT4ZTj7V1HHprym7PFyVM0oNpd9k16x8872s3vlVAuv4SiR3n9yYiUVF6P1+1KZ772Y7GOyTrc70VT2vf6Vt+2P43Es+9Z8n28UEPxh2tdY9l0oRXxABAo83gxns38dRVAgpXNSRmnPx0ddAKCavXyLFLV+/1HMC5ATqo/HGAL7vvqs+j7h8OoXsNyXm+/vVfpDoFOEpcow1sJrNkqSbFw6RyP+Xi6Gs38T9egPRacjN2M6/lT2zSjS+cuK5XWyn9cgVOkP3fq12Y/c9VWr9IciRBCCOx9cv39U7Q9ZpjgeW3lNRdW+7Bv/uKhFLWpR/4P6BUdltFv0oj2qAAAAAElFTkSuQmCC"><div>SCAN TO REQUEST SONG</div><div class="qr-code-label">SHOW CODE <strong id="showCode">----</strong></div></div>
+</main>
+<script src="/static/song_output_v23.js?v=49"></script>
+
+<script src="/static/control_help95.js" defer></script>
+<script id="bandaoke-intro-layout-script">
+(() => {
+  const main = document.querySelector('main.out');
+  const video = document.getElementById('songVideo');
+  const guest = document.getElementById('songGuest');
+  const caption = document.getElementById('songCaption');
+  const title = document.getElementById('songTitle');
+  const artist = document.getElementById('songArtist');
+  const qr = main.querySelector('.show-qr');
+  const measure = document.createElement('canvas').getContext('2d');
+  measure.font = 'bold 100px system-ui, sans-serif';
+
+  function fit(lines, width, height) {
+    const longest = Math.max(1, ...lines.map(line => measure.measureText(line).width));
+    return Math.min(height / (lines.length > 1 ? 2.23 : 1.15), width * 98 / longest);
+  }
+
+  function layout() {
+    if (!document.body.classList.contains('intro-output')) return;
+    const frame = main.getBoundingClientRect();
+    if (!frame.width || !frame.height) return;
+
+    // The logo is part of the intro video. Compute its displayed height after letterboxing.
+    const aspect = !video.hidden && video.videoWidth && video.videoHeight
+      ? video.videoWidth / video.videoHeight : 16 / 9;
+    const height = Math.min(frame.height, frame.width / aspect);
+    const top = (frame.height - height) / 2;
+    const margin = frame.width * .02;
+    const guestTop = top + height * .015;
+    const guestHeight = height * .165;
+    const songTop = top + height * .745;
+    const songHeight = height * .235;
+    const qrBox = qr.getBoundingClientRect();
+    const qrOverlapsGuest = qrBox.height && qrBox.bottom > frame.top + guestTop &&
+      qrBox.top < frame.top + guestTop + guestHeight;
+    const right = qrOverlapsGuest ? qrBox.left - frame.left - margin : frame.width - margin;
+    const guestWidth = Math.max(1, right - margin);
+    const lines = [title, artist].filter(node => !node.hidden).map(node => node.textContent);
+    const set = (node, property, value) => node.style.setProperty(property, value + 'px');
+    set(guest, '--intro-guest-top', guestTop);
+    set(guest, '--intro-guest-height', guestHeight);
+    set(guest, '--intro-guest-width', guestWidth);
+    set(guest, '--intro-fit', fit([guest.textContent], guestWidth, guestHeight));
+    set(caption, '--intro-song-top', songTop);
+    set(caption, '--intro-song-height', songHeight);
+    set(caption, '--intro-fit', fit(lines, frame.width - 2 * margin, songHeight));
+  }
+
+  const resize = new ResizeObserver(layout);
+  resize.observe(main);
+  resize.observe(qr);
+  video.addEventListener('loadedmetadata', layout);
+  video.addEventListener('emptied', layout);
+  const changes = new MutationObserver(layout);
+  changes.observe(document.body, {attributes:true, attributeFilter:['class']});
+  for (const node of [guest, title, artist]) {
+    changes.observe(node, {childList:true, characterData:true, subtree:true, attributes:true, attributeFilter:['hidden']});
+  }
+  layout();
+})();
+</script>
+
+<script id="bandaoke-intro-layout-v3-script">
+(() => {
+  const main = document.querySelector('main.out');
+  const video = document.getElementById('songVideo');
+  const guest = document.getElementById('songGuest');
+  const caption = document.getElementById('songCaption');
+  const title = document.getElementById('songTitle');
+  const artist = document.getElementById('songArtist');
+  if (!main || !video || !guest || !caption || !title || !artist) return;
+  const qr = main.querySelector('.show-qr');
+  const measure = document.createElement('canvas').getContext('2d');
+  measure.font = 'bold 100px system-ui, sans-serif';
+
+  function fit(lines, width, height) {
+    const longest = Math.max(1, ...lines.map(line => measure.measureText(line).width));
+    return Math.min(height / (lines.length > 1 ? 2.23 : 1.15), width * 98 / longest);
+  }
+
+  function layout() {
+    if (!document.body.classList.contains('intro-output')) return;
+    const frame = main.getBoundingClientRect();
+    if (!frame.width || !frame.height) return;
+
+    // The logo is part of the intro video. Compute its displayed height after letterboxing.
+    const aspect = !video.hidden && video.videoWidth && video.videoHeight
+      ? video.videoWidth / video.videoHeight : 16 / 9;
+    const height = Math.min(frame.height, frame.width / aspect);
+    const top = (frame.height - height) / 2;
+    const margin = frame.width * .02;
+    const guestTop = top + height * .015;
+    const guestHeight = height * .165;
+    const songTop = top + height * .745;
+    const songHeight = height * .235;
+    const qrBox = qr?.getBoundingClientRect();
+    const qrOverlapsGuest = qrBox?.width && qrBox.height &&
+      qrBox.bottom > frame.top + guestTop && qrBox.top < frame.top + guestTop + guestHeight;
+    const leftLimit = 10;
+    const rightLimit = Math.max(leftLimit + 1, qrOverlapsGuest
+      ? Math.min(frame.width - 10, qrBox.left - frame.left - 10)
+      : frame.width - 10);
+    const available = rightLimit - leftLimit;
+    const set = (node, property, value) => node.style.setProperty(property, value + 'px');
+    const range = document.createRange();
+    range.selectNodeContents(guest);
+    const textWidth = () => range.getBoundingClientRect().width;
+    let guestFont = Math.max(1, guestHeight / 1.15);
+    set(guest, '--intro-fit', guestFont);
+    if (textWidth() > available - 2) {
+      let low = 0;
+      let high = guestFont;
+      for (let i = 0; i < 12; i++) {
+        const mid = (low + high) / 2;
+        set(guest, '--intro-fit', mid);
+        if (textWidth() <= available - 2) low = mid;
+        else high = mid;
+      }
+      guestFont = low;
+      set(guest, '--intro-fit', guestFont);
+    }
+    const guestWidth = Math.min(available, Math.ceil(textWidth()) + 2);
+    const guestLeft = Math.max(leftLimit, Math.min(
+      (frame.width - guestWidth) / 2, rightLimit - guestWidth
+    ));
+    const lines = [title, artist].filter(node => !node.hidden).map(node => node.textContent);
+    set(guest, '--intro-guest-top', guestTop);
+    set(guest, '--intro-guest-height', guestHeight);
+    set(guest, '--intro-guest-left', guestLeft);
+    set(guest, '--intro-guest-width', guestWidth);
+    set(guest, '--intro-fit', guestFont);
+    set(caption, '--intro-song-top', songTop);
+    set(caption, '--intro-song-height', songHeight);
+    set(caption, '--intro-fit', fit(lines, frame.width - 2 * margin, songHeight));
+  }
+
+  const resize = new ResizeObserver(layout);
+  resize.observe(main);
+  if (qr) resize.observe(qr);
+  video.addEventListener('loadedmetadata', layout);
+  video.addEventListener('emptied', layout);
+  const changes = new MutationObserver(layout);
+  changes.observe(document.body, {attributes:true, attributeFilter:['class']});
+  for (const node of [guest, title, artist]) {
+    changes.observe(node, {childList:true, characterData:true, subtree:true, attributes:true, attributeFilter:['hidden']});
+  }
+  layout();
+})();
+</script>
+</body>
+</html>
+
+<!-- Bandaoke workspace update V24 -->
+
+<!-- Bandaoke workspace update V26 -->
+
+<!-- Bandaoke workspace update V27 -->
+
+<!-- Bandaoke workspace update V28 -->
+
+<!-- Bandaoke workspace update V29 -->
+
+<!-- Bandaoke workspace update V30 -->
+
+<!-- Bandaoke workspace update V31 -->
+
+<!-- Bandaoke workspace update V32 -->
+
+<!-- Bandaoke workspace update V33 -->
+
+<!-- Bandaoke workspace update V34 -->
+
+<!-- Bandaoke workspace update V49 -->

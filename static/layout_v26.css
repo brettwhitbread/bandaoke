@@ -1,0 +1,21 @@
+#directLayout{display:grid;grid-template-columns:minmax(170px,1fr) minmax(240px,1fr);gap:14px;align-items:start}
+#directPreviewBox{position:relative;width:100%;padding-top:56.25%;border:1px solid #6a5362;border-radius:8px;background:#080609;overflow:hidden}
+#directPreview{position:absolute;inset:0;display:block;width:100%;height:100%;border:0}
+@media(max-width:620px){#directLayout{grid-template-columns:1fr}}
+#onStageActions #mcPlayback{flex:1 0 200px;min-width:200px}
+#mcPlayback .row{width:100%}
+#onStageActions #mcPlayback fieldset{flex:1;min-width:0}
+#onStageActions #mcPlayback fieldset button{flex:1;min-width:30px}
+#mcPlayback small:empty{display:none}
+#mcPlayback small{flex:0 1 15ch}
+#grid>.ruler-track .ruler-actions>button{font-size:13px!important;height:34px!important;min-height:34px!important;padding:4px 9px!important;box-sizing:border-box}
+#globalOutputPanel{padding:10px 12px;background:#1c1a1d}
+#globalOutputPanel[hidden],#videoRow[hidden],#videoDock[hidden]{display:none!important}
+#globalOutputPanel #outputList>div{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:5px}
+#mediaSongFiles{display:flex;flex-wrap:wrap;align-items:center;gap:5px}
+html.bandaoke-operator body>header:not(.bar){margin:0 0 12px;padding:17px max(18px,3vw)!important;border-bottom:2px solid #ffda55!important;background:#191619!important}
+html.bandaoke-operator body>header h1{margin:0;font:700 clamp(22px,3vw,32px)/1.2 system-ui,sans-serif;letter-spacing:.02em;color:#fff}
+html.bandaoke-operator body>header h1 span{color:#f25ca6}
+html.leader-theme.bandaoke-operator body{padding-inline:0;max-width:none}
+html.leader-theme.bandaoke-operator body>.card{margin-inline:16px}
+html.bandaoke-operator body>header.bar{border-bottom:2px solid #ffda55}

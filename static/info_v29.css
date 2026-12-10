@@ -1,0 +1,40 @@
+.info-content {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: stretch;
+  gap: 1vw;
+}
+.info-content .info-carousel { box-sizing: border-box; height: 100%; }
+.info-carousel .info-picture,
+.info-carousel .info-picture.has-photo {
+  background-size: contain;
+  transform: none;
+  transition: opacity .3s ease;
+}
+.info-carousel .info-picture.has-photo::after { content: none; }
+.info-content .info-qr.out {
+  position: static;
+  width: auto;
+  min-height: 0;
+  height: auto;
+  padding: 0;
+  align-self: end;
+}
+.info-content .info-qr.out div.show-qr {
+  position: static !important;
+  display: flex !important;
+  flex-direction: column;
+  align-items: center;
+  background: #181218;
+  color: white;
+  font-size: clamp(9px, 1.15vw, 19px);
+}
+.info-content .info-qr.out div.show-qr img {
+  width: min(20vw, 250px, 36vh) !important;
+  height: min(20vw, 250px, 36vh) !important;
+}
+.info-content .info-qr.out div.show-qr .qr-code-label strong {
+  font-size: clamp(14px, 3vw, 52px) !important;
+}

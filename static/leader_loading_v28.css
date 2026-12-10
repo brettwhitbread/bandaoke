@@ -1,0 +1,2 @@
+#showStart.loading-pulse{background:#13a34a!important;border-color:#73ffa0!important;color:#06150a!important;box-shadow:0 0 0 2px #39de7b66;animation:leader-green-pulse-v28 .85s ease-in-out infinite alternate;opacity:1!important}
+@keyframes leader-green-pulse-v28{from{box-shadow:0 0 0 2px #39de7b55,0 0 7px #25ec70}to{box-shadow:0 0 0 7px #39de7b55,0 0 24px #25ec70}}

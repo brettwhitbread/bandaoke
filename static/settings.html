@@ -1,0 +1,158 @@
+<!doctype html><html lang="en" class="bandaoke-operator"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bandaoke Settings</title><link rel="stylesheet" href="/static/layout_v27.css"><link rel="stylesheet" href="/static/layout_v26.css"><link rel="stylesheet" href="/static/operator_v24.css"><link rel="stylesheet" href="/static/style.css"><header><h1>BANDAOKE <span>SETTINGS</span></h1><nav class="operator-tabs" aria-label="Bandaoke navigation"><a class="tab-link" href=" target="_top"/workspace#mc">MC Control</a><a class="tab-link" href=" target="_top"/workspace#library">Song Library</a><a class="tab-link active" href=" target="_top"/workspace#settings" aria-current="page">Settings</a><a class="tab-link" href="/workspace#band-leader-new">Band Leader New</a><a class="tab-link" href="/workspace#musician-new">Musician New</a><a class="tab-link" href=" target="_top"/workspace#song-import">Song Import</a><a class="tab-link" href="/guest">Guest</a><a class="tab-link" href="/kiosk">Kiosk</a><a class="tab-link" href="/output" target="_blank" rel="noopener" title="Open display in a separate browser tab">Queue Display</a><a class="tab-link" href="/stage-output" target="_blank" rel="noopener" title="Open display in a separate browser tab">Stage Display</a></nav></header><main style="max-width:780px"><!-- Bandaoke software versions begin --><section class="panel" id="software-versions">
+  <h2>Software backup and rollback</h2>
+  <label for="version-label">Version name</label>
+  <input id="version-label" maxlength="100" placeholder="e.g. Before mixer update">
+  <button type="button" data-action="archive">Back up current version</button>
+  <label for="version-list">Archived software versions</label>
+  <select id="version-list"></select>
+  <button type="button" data-action="restore">Roll back to selected version</button>
+  <button type="button" data-action="cancel" hidden>Cancel queued rollback</button>
+  <p class="note">Rollback takes effect the next time you start Bandaoke. Windows may ask for approval to update software under Program Files. Songs, shows and mixer settings stay on the PC.</p>
+  <p data-host-help hidden>On the show PC, <a href="http://localhost:8765/settings" target="_top">open local Settings</a> to manage software versions.</p>
+  <p role="status" aria-live="polite"></p>
+</section>
+<script>
+(() => {
+  const panel = document.querySelector('#software-versions');
+  const label = panel.querySelector('input');
+  const list = panel.querySelector('select');
+  const message = panel.querySelector('[role=status]');
+  const buttons = [...panel.querySelectorAll('button')];
+  const [save, restore, cancel] = buttons;
+  let state;
+  function render() {
+    const previous = list.value;
+    list.replaceChildren();
+    for (const entry of state.archives) {
+      const option = new Option(entry.invalid ? entry.id + ' — unreadable' :
+        new Date(entry.created).toLocaleString() + ' — ' + entry.label + ' (' + entry.count + ' files)', entry.id);
+      option.disabled = !!entry.invalid;
+      list.add(option);
+    }
+    if ([...list.options].some(o => o.value === previous && !o.disabled)) list.value = previous;
+    if (!list.value) list.selectedIndex = [...list.options].findIndex(o => !o.disabled);
+    save.disabled = false;
+    restore.disabled = !list.value || !!state.pending;
+    cancel.hidden = !state.pending;
+    cancel.disabled = !state.pending;
+    list.disabled = !list.options.length;
+  }
+  async function run(action) {
+    if (!['localhost','127.0.0.1','[::1]'].includes(location.hostname)) {
+      panel.querySelector('[data-host-help]').hidden = false;
+      buttons.forEach(b => b.disabled = true);
+      return;
+    }
+    if (action === 'restore' && !window.confirm('Restore ' + list.selectedOptions[0].text +
+      ' on the next Bandaoke start? A copy of the current software will be saved first.')) return;
+    buttons.forEach(b => b.disabled = true);
+    list.disabled = true;
+    message.textContent = action === 'archive' ? 'Creating and verifying archive…' : 'Checking versions…';
+    try {
+      const response = await fetch('http://127.0.0.1:18765/api/settings/software-versions', action ? {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({action, label:label.value, id:list.value})
+      } : {cache:'no-store'});
+      if (response.status === 404) throw new Error('The local backup listener on port 18765 returned HTTP 404.');
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'Version request failed.');
+      if (data.service !== 'bandaoke-settings-backup/3' || !Array.isArray(data.archives)) throw new Error('Unexpected backup service response.');
+      state = data;
+      if (action === 'archive') label.value = '';
+      message.textContent = data.pending ? 'Queued: ' + data.pending.target +
+        '. Close Bandaoke and start it again to apply.' :
+        action === 'archive' ? 'Archive saved and verified.' : action === 'cancel' ? 'Rollback cancelled.' :
+        data.archives.length ? '' : 'No versions archived yet.';
+    } catch (e) {
+      message.textContent = e.message + ' Refresh Settings to reload the archive list.';
+    } finally {
+      if (state) render();
+    }
+  }
+  buttons.forEach(b => b.addEventListener('click', () => run(b.dataset.action)));
+  run();
+})();
+</script>
+<!-- Bandaoke software versions end -->
+<!-- Bandaoke supervisor panel start -->
+<section class="panel" id="show-pc-power" hidden>
+  <h2>Show PC</h2>
+  <button type="button" data-power="restart">Restart Bandaoke</button>
+  <button type="button" data-power="shutdown">Shut down Bandaoke</button>
+  <p role="status" aria-live="polite"></p>
+</section>
+<script>
+(() => {
+  const panel = document.getElementById('show-pc-power');
+  if (!panel || !['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)) return;
+  const endpoint = '/api/settings/show-pc';
+  const status = panel.querySelector('[role="status"]');
+  const buttons = [...panel.querySelectorAll('[data-power]')];
+  let accepted = false;
+  async function inspect() {
+    const control = new AbortController();
+    const timer = setTimeout(() => control.abort(), 5000);
+    try {
+      const response = await fetch(endpoint, {cache:'no-store', signal:control.signal});
+      const result = await response.json();
+      if (!response.ok) throw Error(result.error || 'Supervisor unavailable. Open Bandaoke Control.');
+      return result;
+    } finally { clearTimeout(timer); }
+  }
+  async function run(action) {
+    buttons.forEach(button => button.disabled = true);
+    try {
+      const current = await inspect();
+      if (!current.managed) throw Error(current.message || 'Start the supervised Bandaoke launcher first.');
+      const question = action === 'restart' ? 'Restart Bandaoke now?' : 'Shut down Bandaoke now?';
+      if (!confirm(current.warning ? current.warning + '\n\n' + question : question)) return;
+      const response = await fetch(endpoint, {method:'POST', headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({action, acknowledged_warning:current.warning})});
+      const result = await response.json();
+      if (!response.ok) throw Error(result.error || result.warning || 'The command was not accepted.');
+      accepted = true;
+      status.textContent = action === 'restart'
+        ? 'Restarting Bandaoke. The supervised window will close and reopen when ready.'
+        : 'Shutting down Bandaoke. Use Bandaoke Control to start it again.';
+    } catch (error) { status.textContent = error.message || 'Supervisor unavailable. Open Bandaoke Control.'; }
+    finally { if (!accepted) buttons.forEach(button => button.disabled = false); }
+  }
+  inspect().then(current => {
+    panel.hidden = false;
+    buttons.forEach(button => {
+      button.disabled = !current.managed;
+      button.onclick = () => run(button.dataset.power);
+    });
+    status.textContent = current.managed ? 'Bandaoke Supervisor is managing this session.' : current.message;
+  }).catch(error => { panel.hidden = false; status.textContent = error.message; buttons.forEach(button => button.disabled = true); });
+})();
+</script>
+<!-- Bandaoke supervisor panel end -->
+<section class="panel"><h2>Show limits</h2><label>Maximum active song requests per guest</label><input id="max_requests" type="number" min="1" max="20"><label>Maximum performances of each song per show (0 = unlimited)</label><input id="max_song_plays" type="number" min="0" max="30"><button class="primary" onclick="saveLimits()">Save limits</button></section><section class="panel"><h2 id="kiosk-password">Kiosk password</h2><p class="note">On the show PC, <a href="http://localhost:8765/settings#kiosk-password" target="_top">open Settings on localhost</a> to reveal the saved kiosk password without MC login. Other devices require MC login.</p><p id="passwordStatus" class="note">Checking existing kiosk password…</p><div class="row settings-actions"><button type="button" onclick="revealKioskPassword()">👁 Reveal saved kiosk password</button><button type="button" onclick="hideKioskPassword()">Hide</button></div><p id="revealedPassword" class="note" style="overflow-wrap:anywhere"></p><label>New kiosk password (8+ characters)</label><input id="kiosk_password" type="password" placeholder="•••••••• (enter replacement only)" autocomplete="new-password"><button onclick="document.getElementById('kiosk_password').type=document.getElementById('kiosk_password').type==='password'?'text':'password'">Show / Hide</button><button class="primary" onclick="savePassword()">Update password</button></section><section class="panel"><h2>Show code</h2><p class="note">Current code: <strong id="activeCode">----</strong></p><label>Choose a four-digit code</label><input id="manualCode" maxlength="4" inputmode="numeric" pattern="[0-9]{4}" placeholder="e.g. 7800"><div class="row settings-actions"><button onclick="updateCode(false)">Save chosen code</button><button class="gold" onclick="updateCode(true)">Generate random code</button></div><p class="note">Changing the code immediately invalidates the previous code for new guest requests.</p></section><section class="panel"><h2>Video output</h2><div id="displayRouting">
+<label><input type="checkbox" id="showOBS" disabled>Use OBS for video output</label>
+<span id="showOBSStatus" role="status"></span>
+<div class="row"><button type="button" id="pickMonitor">Choose onboard display</button>
+<select id="monitorChoices" aria-label="Connected displays" hidden></select>
+<span id="directMonitor">Default browser display</span>
+<button type="button" id="launchMonitor">Open direct output</button></div>
+</div><script defer src="/static/display_switch_v24.js"></script><h3>OBS connection</h3><p class="note">OBS Studio → Tools → WebSocket Server Settings. Enable authentication and use the same password here. OBS runs on this PC only.</p><label>OBS host</label><input value="127.0.0.1 (this PC)" disabled><label>OBS WebSocket port</label><input id="obs_port" type="number" min="1" max="65535" value="4455"><label>OBS WebSocket password</label><input id="obs_password" type="password" autocomplete="new-password" placeholder="Enter password to set or replace"><button type="button" id="obs_password_toggle" onclick="toggleOBSPassword()" aria-pressed="false">Show password</button><p id="obs_password_state" class="note"></p><div class="row"><button class="primary" onclick="saveOBSConfig()">Save OBS connection</button><button onclick="testOBSConnection()">Test Connection</button></div><p id="obs_result" class="note" aria-live="polite"></p></section><div id="msg" class="msg"></div><section class="panel" id="hollylandSync"><h2>Delay HDMI Output</h2><p class="note">Adjusts the existing OBS Render Delay filter on the Hollyland-only source. WebRTC Program is unaffected. Start at the measured 220 ms.</p><iframe src="/static/hollyland-delay.html" title="Delay HDMI Output slider" style="width:100%;height:590px;border:1px solid #666;border-radius:10px;background:#151a25" loading="eager"></iframe><p class="note">Requires OBS WebSocket and the existing <strong>flash</strong> source with <strong>Bandaoke Hollyland Delay</strong> filter. For production, update the source name to the separate Hollyland-only BBeat source once configured. Never apply the filter to a source shared with WebRTC.</p></section><section class="panel"><div class="row between"><h2>WebRTC Stage Output</h2><span class="pill" id="stageStatus">Checking…</span></div><div class="row"><button type="button" onclick="stageControl('start')">▶ Start stream</button><button type="button" onclick="stageControl('stop')">■ Stop stream</button><a href="/stage-output" target="_blank" rel="noopener">Open Stage Output</a></div><p class="note" id="stageHelp">MediaMTX will start automatically when needed; OBS Virtual Camera must be active. The controls manage Bandaoke's FFmpeg publisher only. If the publisher was started separately with the CMD script, stop it there first.</p><pre id="stageDiagnostics" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:180px;overflow:auto;font-size:12px" aria-live="polite"></pre><div class="row" style="align-items:center;gap:12px;flex-wrap:wrap"><label for="stageCal">Measured WebRTC lag behind Hollyland (ms)</label><input type="number" id="stageCal" min="0" max="500" step="10" value="180" style="width:90px"><button type="button" onclick="saveStageCalibration()">Save measurement</button><span id="stageCalMsg" class="note"></span></div><p class="note"><strong>Calibration reference only.</strong> Saving does not delay either video path. Both displays currently mirror the same OBS Program; delaying OBS Program delays both. A separate controllable Hollyland-only output path is needed for actual synchronisation. Do not rely on this value as an applied delay.</p></section><section class="panel" id="band-leader-settings"><h2>Band Leader settings</h2><p>Original Band Leader prototype settings, displayed here without replacing existing Pilot settings. These controls currently retain the prototype's own behaviour and are not yet saved to the Pilot settings API.</p><iframe src="/static/prototype.html?view=settings" title="Band Leader settings" style="width:100%;height:660px;border:1px solid #444;border-radius:8px;background:#0b0d17"></iframe></section></main><script>async function load(){let r=await fetch('/api/settings');if(!r.ok){location.href='/mc-login';return}let j=await r.json();for(let k of ['max_requests','max_song_plays'])document.getElementById(k).value=j[k];document.getElementById('passwordStatus').textContent=j.kiosk_password_set?'●●●●●●●●  Kiosk password configured'+(j.kiosk_password_revealable?' — can reveal':' — set a new password once to enable reveal'):'No kiosk password configured';document.getElementById('activeCode').textContent=j.show_code||'----'}async function revealKioskPassword(){let r=await fetch('/api/settings/kiosk-password',{cache:'no-store'});let j=await r.json();document.getElementById('revealedPassword').textContent=r.ok?j.password:(j.error||'Cannot reveal password')}function hideKioskPassword(){document.getElementById('revealedPassword').textContent=''}async function send(data){try{let r=await fetch('/api/settings',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});let j=await r.json();document.getElementById('msg').textContent=r.ok?'Saved successfully':(j.error||'Error');if(r.ok)await load();return r.ok}catch(e){document.getElementById('msg').textContent='Could not save: '+e.message;return false}}async function updateCode(generate){if(!confirm('Change the active show code? Guests with the old code will need the new one.'))return;await send(generate?{generate_show_code:true}:{show_code:document.getElementById('manualCode').value})}function saveLimits(){send({max_requests:Number(document.getElementById('max_requests').value),max_song_plays:Number(document.getElementById('max_song_plays').value)})}async function savePassword(){const pw=document.getElementById('kiosk_password').value;if(await send({kiosk_password:pw})){document.getElementById('kiosk_password').value='';hideKioskPassword()}}load()
+async function stageStatus(){try{const r=await fetch('/api/stage/status',{cache:'no-store'});const j=await r.json();if(!r.ok)throw Error(j.error||'Unavailable (HTTP '+r.status+')');if(document.activeElement!==document.getElementById('stageCal'))document.getElementById('stageCal').value=j.relative_hollyland_lead_ms;document.getElementById('stageStatus').textContent=(j.publisher_running?'FFmpeg RUNNING':'FFmpeg STOPPED')+' · MediaMTX '+(j.mediamtx_online?'ONLINE':'OFFLINE');document.getElementById('stageDiagnostics').textContent=(j.last_error?j.last_error+'\n':'')+(j.publisher_exit_code!==null?'Last FFmpeg exit code: '+j.publisher_exit_code+'\n':'')+(j.ffmpeg_log_tail||'')+(j.publisher_running?'\nFFmpeg is running; confirm playback separately.':'')}catch(e){document.getElementById('stageStatus').textContent='Status unavailable';document.getElementById('stageDiagnostics').textContent='Status error: '+e.message+' — verify updated server.py is installed and Bandaoke restarted.'}}
+async function stageControl(action){try{const r=await fetch('/api/stage/control',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action})});const j=await r.json();if(!r.ok)throw Error(j.error||'Control failed (HTTP '+r.status+')');await stageStatus()}catch(e){document.getElementById('stageHelp').textContent='Stream control: '+e.message;await stageStatus()}}
+async function saveStageCalibration(){const v=Number(document.getElementById('stageCal').value),msg=document.getElementById('stageCalMsg');if(!Number.isInteger(v)||v<0||v>500){msg.textContent='Enter 0–500 ms';return}try{const r=await fetch('/api/stage/calibration',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({hollyland_lead_ms:v})});const j=await r.json();if(!r.ok)throw Error(j.error||'Save failed');msg.textContent='Saved as reference; NOT applied to video.'}catch(e){msg.textContent=e.message}}
+setInterval(stageStatus,4000);stageStatus();
+</script><script defer src="/static/settings_v53.js"></script>
+<script src="/static/control_help95.js" defer></script>
+</html><script>function toggleOBSPassword(){const input=document.getElementById('obs_password');const button=document.getElementById('obs_password_toggle');const showing=input.type==='password';input.type=showing?'text':'password';button.textContent=showing?'Hide password':'Show password';button.setAttribute('aria-pressed',String(showing))}async function loadOBSConfig(){try{let r=await fetch('/api/obs/config');let j=await r.json();if(!r.ok)throw Error(j.error||'Cannot load OBS settings');document.getElementById('obs_port').value=j.port;document.getElementById('obs_password_state').textContent=j.password_set?'OBS password saved (not displayed)':'No OBS password saved'}catch(e){document.getElementById('obs_result').textContent=e.message}}async function saveOBSConfig(){let p=document.getElementById('obs_password').value;let data={port:Number(document.getElementById('obs_port').value)};if(p)data.password=p;try{let r=await fetch('/api/obs/config',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});let j=await r.json();if(!r.ok)throw Error(j.error||'Could not save');document.getElementById('obs_password').value='';document.getElementById('obs_result').textContent='Saved. Now test the connection.';loadOBSConfig()}catch(e){document.getElementById('obs_result').textContent=e.message}}async function testOBSConnection(){document.getElementById('obs_result').textContent='Testing…';try{let r=await fetch('/api/obs/status');let j=await r.json();if(!r.ok)throw Error(j.error||'Connection failed');document.getElementById('obs_result').textContent='Connected. Program scene: '+j.scene}catch(e){document.getElementById('obs_result').textContent='Connection failed: '+e.message}}window.addEventListener('load',loadOBSConfig);</script>
+<!-- Bandaoke transport V17 -->
+
+<!-- Bandaoke MC update V20 -->
+
+<!-- Bandaoke workspace update V24 -->
+
+<!-- Bandaoke workspace update V26 -->
+
+<!-- Bandaoke workspace update V27 -->
+
+<!-- Bandaoke workspace update V53 -->
+
+<!-- Bandaoke workspace update V54 -->

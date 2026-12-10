@@ -1,0 +1,22 @@
+html body .out div.show-qr {
+  width: max-content !important;
+  min-width: 0 !important;
+  padding: 1px !important;
+  gap: 1px !important;
+  border: 1px solid #ffda55 !important;
+  box-sizing: border-box !important;
+  text-align: center;
+}
+html body .out div.show-qr img {
+  display: block;
+  border: 1px solid white !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+  margin: 0 auto !important;
+  aspect-ratio: 1;
+  object-fit: contain;
+}
+html body .output-video-qr div.show-qr img {
+  width: min(16.32vw, 24vh, 250px) !important;
+  height: min(16.32vw, 24vh, 250px) !important;
+}

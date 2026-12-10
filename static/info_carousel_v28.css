@@ -1,0 +1,16 @@
+html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#050507;color:#fff;font-family:system-ui,Segoe UI,Arial,sans-serif}
+.info-screen{width:100%;height:100dvh;box-sizing:border-box;padding:2vh 2vw 1.5vh;display:flex;flex-direction:column;gap:1.2vh;background:#050507}
+.info-heading{flex:0 0 auto;text-align:center;padding:0;margin:0}
+.info-heading h1{margin:0;color:#fff;font-size:clamp(28px,4vw,72px);line-height:1.05;letter-spacing:.025em}
+.info-heading h1 .brand-white{color:#fff!important}.info-heading h1 .brand-pink{color:#f25ca6!important}
+.info-heading h2{margin:.4vh 0 0;color:#ffda55;font-size:clamp(22px,3vw,52px);line-height:1.1;letter-spacing:.08em}
+.info-carousel{position:relative;flex:1 1 auto;min-height:0;width:100%;overflow:hidden;border:1px solid #39313b;border-radius:10px;background:radial-gradient(ellipse at 50% 45%,#4c2147,#10121e 66%,#050507);display:flex;align-items:center;justify-content:center}
+.info-picture{position:absolute;inset:0;background-position:center;background-size:cover;background-repeat:no-repeat;opacity:0;transition:opacity .7s ease,transform 8s ease;transform:scale(1.03)}
+.info-picture.has-photo{opacity:1;transform:scale(1.08)}
+.info-picture.has-photo::after{content:"";position:absolute;inset:55% 0 0;background:linear-gradient(transparent,rgba(0,0,0,.68))}
+.carousel-arrow{position:absolute;top:50%;z-index:3;transform:translateY(-50%);width:clamp(44px,5vw,82px);height:clamp(54px,7vw,100px);border:1px solid #ffffff55;border-radius:12px;background:#08060c99;color:#fff;font-size:clamp(36px,5vw,74px);line-height:1;cursor:pointer}
+.carousel-arrow.previous{left:1.5vw}.carousel-arrow.next{right:1.5vw}
+.info-caption{position:absolute;left:6vw;right:6vw;bottom:3.5vh;z-index:2;text-align:center;font-size:clamp(16px,2vw,34px);font-weight:700;text-shadow:0 2px 6px #000}
+.info-indicators{position:absolute;z-index:3;left:0;right:0;bottom:1.3vh;display:flex;justify-content:center;gap:8px}
+.info-indicators i{width:9px;height:9px;border-radius:50%;background:#ffffff66}.info-indicators i.active{background:#ffda55;box-shadow:0 0 8px #ffda55}
+.carousel-empty{position:relative;z-index:1;text-align:center;padding:5vw;color:#fff}.carousel-empty strong{display:block;font-size:clamp(34px,7vw,110px);color:#ffda55}.carousel-empty span{display:block;margin-top:1vh;font-size:clamp(18px,3vw,44px)}

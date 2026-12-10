@@ -1,0 +1,222 @@
+<!doctype html><html lang="en" class="bandaoke-operator"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bandaoke • Request a song</title><link rel="stylesheet" href="/static/layout_v27.css"><link rel="stylesheet" href="/static/layout_v26.css"><link rel="stylesheet" href="/static/operator_v24.css"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Bandaoke"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" sizes="180x180" href="/static/apple-touch-icon.png?v=option1"><link rel="icon" type="image/png" sizes="192x192" href="/static/icon-192.png?v=option1"><link rel="manifest" href="/manifest.webmanifest"><link rel="stylesheet" href="/static/style.css"><header><h1>BANDAOKE <span>ROCKSTAR EXPERIENCE</span></h1><span class="pill">SONG REQUESTS</span></header><main style="max-width:650px"><section class="panel"><h2>Be the rockstar!</h2><p>Find your song, enter your name and send your request to the MC.</p><p id="crowdStatus" class="msg" role="status" aria-live="polite"></p><div id="closedNotice" class="locked-notice hidden">The MC has temporarily closed song requests. Please check back shortly.</div><form id="request"><label>Your name</label><input id="singer" required maxlength="100" placeholder="Your stage name"><label>Show code (displayed on the projector)</label><input id="showCodeInput" required inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="4-digit show code"><label>Choose your song</label><div class="field-row"><input id="song" required maxlength="250" autocomplete="off" placeholder="Search available songs"><button type="button" onclick="openCatalog('song')">View list</button></div><div id="suggestions"></div><p class="note">Requests require the current show code displayed at the venue.</p><button class="primary wide" type="submit">🎤 Request this song</button></form><div id="msg" class="msg"></div><div id="pushPanel" class="panel" style="margin-top:16px"><h3 id="pushTitle">Get your turn alerts</h3><div id="safariReminder" class="hidden" role="note" style="padding:14px;border:2px solid #e45b75;border-radius:10px;margin:12px 0;font-weight:700"><div style="font-size:1.08em">📱 iPhone / iPad: Want alerts when it’s your turn?</div><p style="font-weight:400;margin-bottom:0">Add Bandaoke to your Home Screen, open it from there, and request your songs in that app. Songs requested in Safari won’t send alerts to your Home Screen app.</p></div><p id="pushHelp" class="note">Receive alerts when you’re 2 songs away and NEXT. Alerts require internet and notification permission.</p><button id="enablePush" type="button">Enable alerts</button><p id="pushStatus" class="note" role="status"></p></div></section><section class="panel"><h2>Who’s singing?</h2><div id="liveLineup"><p class="muted">Loading lineup…</p></div></section><section class="panel" id="myRequestsPanel"><h2>My Song Requests</h2><div id="myRequestsList" class="note">Your requests will appear here.</div></section></main><div id="catalogOverlay" class="catalog-overlay hidden"></div><div id="safariSongAlert" class="hidden" role="dialog" aria-modal="true" aria-labelledby="safariSongAlertTitle" style="position:fixed;inset:0;background:rgba(0,0,0,.82);z-index:10000;align-items:center;justify-content:center;padding:20px"><div style="width:min(100%,420px);background:#222;border:2px solid #e45b75;border-radius:16px;padding:24px;text-align:center;box-shadow:0 12px 45px #000"><h2 id="safariSongAlertTitle" style="margin-top:0">📱 Want alerts when it's your turn?</h2><p>Requests made in Safari won't send alerts to your Home Screen app.</p><p>To receive alerts, open Bandaoke from your <strong>Home Screen</strong> and request your song there.</p><button id="safariSongSubmit" type="button" class="primary wide" style="margin-top:12px">Submit anyway</button><button id="safariSongCancel" type="button" class="wide" style="margin-top:10px">Cancel</button></div></div><style>
+@keyframes bandaokeAlertPulse {0%,100%{box-shadow:0 0 0 0 rgba(255,46,66,.65)}50%{box-shadow:0 0 0 9px rgba(255,46,66,0)}}
+#pushPanel.alert-needs-action{border:3px solid #ff3048!important;background:#3a101a!important;text-align:center;animation:bandaokeAlertPulse 1.6s ease-in-out infinite}
+#pushPanel.alert-needs-action #pushTitle{color:#fff;font-size:1.4rem;margin:4px 0 10px}
+#pushPanel.alert-needs-action #pushTitle::before{content:'🔔 IMPORTANT: ONE MORE STEP';display:block;color:#ff6575;font-size:1rem;letter-spacing:.04em;margin-bottom:8px}
+#pushPanel.alert-needs-action #pushHelp{color:#fff;font-size:1.08rem;font-weight:700}
+#pushPanel.alert-needs-action #enablePush{background:#ff3048!important;color:#fff!important;border:2px solid #fff!important;font-size:1.25rem;font-weight:900;padding:18px;width:100%;animation:bandaokeAlertPulse 1.6s ease-in-out infinite}
+#pushPanel.alert-enabled{border:3px solid #28bb66!important;background:#103821!important;text-align:center;animation:none}
+#pushPanel.alert-enabled #pushTitle{color:#a6ffc3}
+#pushPanel.alert-enabled #enablePush{background:#1c9851!important;color:white!important;border:0!important;animation:none}
+#pushPanel.alert-enabled #pushStatus{color:#a6ffc3;font-weight:700}
+#pushPanel.safari-guide{border:3px solid #ff3048!important;background:#3a101a!important;text-align:center}
+#pushPanel.safari-guide #pushTitle{color:#ffb4bf;font-size:1.35rem}
+#pushPanel.safari-guide #safariReminder{border:0!important;padding:5px!important;margin:4px 0!important;color:white}
+@media(prefers-reduced-motion:reduce){#pushPanel.alert-needs-action,#pushPanel.alert-needs-action #enablePush{animation:none}}
+</style><script src="/static/common.js"></script><script src="/static/catalog.js"></script><script>
+initCatalog();
+const pushStatus=document.getElementById('pushStatus');
+const isAppleMobile=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const isHomeScreen=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const safariApple=isAppleMobile&&!isHomeScreen;
+const isPublicGuestHost=window.location.hostname.toLowerCase()==='songs.rockstar-experience.com';
+const safariConfirm=document.getElementById('safariSongAlert');
+const pushPanel=document.getElementById('pushPanel');
+const pushButton=document.getElementById('enablePush');
+function showAlertNeeded(){
+ if(safariApple)return;
+ pushPanel.classList.remove('alert-enabled');pushPanel.classList.add('alert-needs-action');
+ document.getElementById('pushTitle').textContent='Enable your song alerts!';
+ document.getElementById('pushHelp').textContent=isHomeScreen?'Saving Bandaoke to your Home Screen does NOT turn on alerts. Tap the red button below, then tap Allow.':'Tap the red button below, then tap Allow to get your turn alerts.';
+ pushButton.textContent='🔔 ENABLE ALERTS NOW';pushButton.disabled=false;
+}
+function showAlertEnabled(){
+ if(safariApple)return;
+ pushPanel.classList.remove('alert-needs-action');pushPanel.classList.add('alert-enabled');
+ document.getElementById('pushTitle').textContent='✓ Song alerts enabled';
+ document.getElementById('pushHelp').textContent='You can request songs here and receive turn alerts.';
+ pushButton.textContent='✓ ALERTS ENABLED';pushButton.disabled=true;
+ pushStatus.textContent='Notifications are enabled on this device.';
+}
+async function checkExistingAlerts(){
+ if(safariApple)return;
+ showAlertNeeded();
+ try{
+  if(!('serviceWorker' in navigator)||!('Notification' in window)||Notification.permission!=='granted')return;
+  const reg=await navigator.serviceWorker.getRegistration('/');
+  if(reg&&reg.pushManager&&await reg.pushManager.getSubscription())showAlertEnabled();
+ }catch(e){/* Keep the enable button available */}
+}
+// All devices: put alert guidance above the song request form.
+if(isPublicGuestHost){
+ document.getElementById('request').before(pushPanel);
+ if(!safariApple)checkExistingAlerts();
+}else{
+ pushPanel.remove();
+}
+
+function closeSafariConfirm(){safariConfirm.classList.add('hidden');safariConfirm.style.display='';}
+document.getElementById('safariSongCancel').addEventListener('click',closeSafariConfirm);
+if(safariApple&&isPublicGuestHost){
+ pushPanel.classList.add('safari-guide');
+ document.getElementById('safariReminder').classList.remove('hidden');
+ document.getElementById('enablePush').classList.add('hidden');
+ document.getElementById('pushHelp').classList.add('hidden');
+ document.getElementById('pushStatus').classList.add('hidden');
+}
+
+function b64ToUint8(s){const padding='='.repeat((4-s.length%4)%4);const raw=atob((s+padding).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(raw,c=>c.charCodeAt(0))}
+async function enablePush(){
+ const btn=document.getElementById('enablePush');btn.disabled=true;
+ try{
+  if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window))throw Error('Push notifications are not supported here. On iPhone, add Bandaoke to your Home Screen and open it from there.');
+  const configResponse=await fetch('/api/push/config',{cache:'no-store'});if(!configResponse.ok)throw Error('Push configuration unavailable (HTTP '+configResponse.status+'). Check the public /api/push/config route.');
+  const config=await configResponse.json();if(!config.available)throw Error('Push not installed on the Bandaoke server.');
+  const permission=await Notification.requestPermission();if(permission!=='granted')throw Error('Notifications were not permitted. You can enable them in your browser settings.');
+  const registration=await navigator.serviceWorker.register('/push-sw.js',{scope:'/'});
+  const ready=await navigator.serviceWorker.ready;
+  let subscription=await ready.pushManager.getSubscription();
+  if(!subscription)subscription=await ready.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64ToUint8(config.public_key)});
+  const r=await fetch('/api/push/subscribe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({guest_token:guestToken,subscription:subscription.toJSON()})});
+  const result=await r.json();if(!r.ok)throw Error(result.error||'Subscription failed');
+  pushStatus.textContent='Notifications enabled for this device. Keep this browser profile for your song requests.';
+  showAlertEnabled();
+ }catch(e){pushStatus.textContent=e.message;btn.disabled=false;if(!safariApple)showAlertNeeded()}
+}
+if(isPublicGuestHost)document.getElementById('enablePush').addEventListener('click',enablePush);
+
+async function refreshCrowdStatus(){try{const r=await fetch('/api/crowd/status',{cache:'no-store'});if(!r.ok)throw Error('Unavailable');const j=await r.json();const closed=!j.crowd_requests_open;document.querySelector('#request button[type="submit"]').disabled=closed;document.getElementById('crowdStatus').textContent='';document.getElementById('closedNotice').classList.toggle('hidden',!closed);}catch(e){document.querySelector('#request button[type="submit"]').disabled=true;document.getElementById('crowdStatus').textContent='Request status unavailable. Please try again shortly.';}}
+refreshCrowdStatus();setInterval(refreshCrowdStatus,3000);
+let guestToken=localStorage.getItem('bandaoke_guest_token');
+if(!guestToken){guestToken=Array.from(crypto.getRandomValues(new Uint8Array(24)),x=>x.toString(16).padStart(2,'0')).join('');localStorage.setItem('bandaoke_guest_token',guestToken)}
+async function refreshLineup(){try{const r=await fetch('/api/lineup',{cache:'no-store'});const s=await r.json();const root=document.getElementById('liveLineup');root.replaceChildren();const items=[...s.performing.map(x=>({...x,stage:'NOW'})),...s.waiting.map((x,i)=>({...x,stage:i===0?'NEXT':'UPCOMING'}))];if(!items.length){root.textContent='The show queue is currently empty.';return}items.forEach(x=>{const row=document.createElement('div');row.className='lineup-entry';row.innerHTML='<strong>'+esc(x.stage)+'</strong><b>'+esc(x.singer)+'</b><small>'+esc(x.song)+'</small>';root.append(row)})}catch(e){document.getElementById('liveLineup').textContent='Lineup temporarily unavailable'}}
+refreshLineup();setInterval(refreshLineup,3000);
+songSearch('song','suggestions');
+let submitting=false;
+async function sendSongRequest(){
+ if(submitting)return;
+ submitting=true;
+ const submitButton=document.querySelector('#request button[type="submit"]');
+ submitButton.disabled=true;
+ try{
+  await api('request',{singer:document.getElementById('singer').value,song:document.getElementById('song').value,guest_token:guestToken,show_code:document.getElementById('showCodeInput').value});
+  document.getElementById('song').value='';
+  document.getElementById('suggestions').replaceChildren();
+  message('Request sent! The MC will review it.');
+ }catch(e){message(e.message)}
+ finally{submitting=false;refreshCrowdStatus()}
+}
+document.getElementById('safariSongSubmit').addEventListener('click',()=>{closeSafariConfirm();sendSongRequest()});
+document.getElementById('request').onsubmit=e=>{
+ e.preventDefault();
+ if(submitting)return;
+ if(safariApple){safariConfirm.classList.remove('hidden');safariConfirm.style.display='flex'}
+ else sendSongRequest();
+};</script><script>
+(function(){
+
+const guestConversations=(()=>{
+ const cards=new Map();
+ function show(root,requests,token){
+  const keep=new Set();
+  for(const record of requests){
+   const key=record.history_id;
+   keep.add(key);
+   let card=cards.get(key);
+   if(!card){
+    const el=document.createElement('div');el.style.cssText='padding:10px 0;border-bottom:1px solid #494049';
+    const title=document.createElement('strong'),status=document.createElement('span'),log=document.createElement('div'),form=document.createElement('form');
+    const input=document.createElement('input'),button=document.createElement('button'),feedback=document.createElement('small');
+    input.maxLength=500;input.required=true;input.placeholder='Reply to MC';input.setAttribute('aria-label','Reply to MC about '+record.song);
+    button.textContent='Send reply';form.append(input,button,feedback);el.append(title,status,log,form);
+    card={el,title,status,log,form,last:-1};cards.set(key,card);
+    let pending=null;
+    form.onsubmit=async e=>{
+     e.preventDefault();const body=input.value.trim();if(!body||button.disabled)return;
+     if(pending?.body!==body){
+      const bytes=crypto.getRandomValues(new Uint8Array(16));
+      const hex=Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
+      pending={body,nonce:hex};
+     }
+     button.disabled=input.disabled=true;
+     try{
+      const r=await fetch('/api/guest/reply',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...pending,history_id:key,guest_token:token})});
+      if(!r.ok)throw Error((await r.json()).error||'Send failed');
+      pending=null;input.value='';feedback.textContent='Reply sent';
+     }catch(error){feedback.textContent=error.message}
+     finally{button.disabled=input.disabled=false}
+    };
+   }
+   card.title.textContent=record.song;card.status.textContent=' · '+record.status;
+   const messages=record.messages||[],last=messages.length?messages[messages.length-1].id:0;
+   if(last!==card.last){
+    card.log.replaceChildren();
+    for(const m of messages){const line=document.createElement('div');line.style.whiteSpace='pre-wrap';line.style.overflowWrap='anywhere';line.textContent=m.role+': '+m.body;card.log.append(line)}
+    card.last=last;
+   }
+   card.status.style.color=record.status==='Approved'?'#66e6a0':record.status==='Declined'?'#ff8290':'#ffda55';
+   card.form.hidden=!messages.length;card.form.style.display=messages.length?'':'none';
+   if(!card.el.parentNode)root.append(card.el);
+  }
+  for(const [key,card] of cards)if(!keep.has(key)){card.el.remove();cards.delete(key)}
+  if(!requests.length)root.textContent='No requests yet.';
+  else if(root.firstChild?.nodeType===3)root.firstChild.remove();
+ }
+ return {show};
+})();
+
+ let readSequence=0;
+ async function updateMine(){
+  const seq=++readSequence;
+  try{
+   const token=typeof guestToken!=='undefined'?guestToken:(localStorage.getItem('bandaoke_guest_token')||'');
+   if(!token)return;
+   const r=await fetch('/api/guest/requests?guest_token='+encodeURIComponent(token),{cache:'no-store'});
+   if(!r.ok)return;const j=await r.json();if(seq!==readSequence)return;const root=document.getElementById('myRequestsList');if(!root)return;
+   guestConversations.show(root,j.requests,token);
+  }catch(e){}
+ }
+ updateMine();setInterval(updateMine,3500);
+})();
+</script><script>
+if(window.top!==window){
+ const link=document.createElement('a');
+ link.className='button';
+ link.href='/guest';
+ link.target='_blank';
+ link.rel='noopener';
+ link.textContent='Open Guest page in new tab';
+ const header=document.querySelector('header');
+ header.append(link);
+ if(['localhost','127.0.0.1','[::1]'].includes(location.hostname)){
+  fetch('/api/operator/guest-links',{cache:'no-store'})
+   .then(response=>response.ok?response.json():{urls:[]})
+   .then(({urls})=>{
+    for(const url of urls){
+     const address=link.cloneNode();
+     address.href=url;
+     address.textContent=url;
+     address.className='';
+     header.append(address);
+    }
+   }).catch(()=>{});
+ }
+}
+</script>
+
+<script src="/static/control_help95.js" defer></script>
+</html>
+
+<!-- Bandaoke MC update V20 -->
+
+<!-- Bandaoke MC update V21 -->
+
+<!-- Bandaoke workspace update V23 -->
+
+<!-- Bandaoke workspace update V24 -->
+
+<!-- Bandaoke workspace update V26 -->
+
+<!-- Bandaoke workspace update V27 -->
+
+<!-- Bandaoke workspace update V28 -->

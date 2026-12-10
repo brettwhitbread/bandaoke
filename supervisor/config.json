@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "app_root": "C:\\Program Files\\bandaoke pilot\\Bandaoke",
+  "python_executable": "C:\\Program Files\\bandaoke pilot\\Bandaoke\\.venv\\Scripts\\python.exe",
+  "server_port": 8765,
+  "data_dir": "C:\\Program Files\\bandaoke pilot\\data",
+  "browser_executable": null
+}

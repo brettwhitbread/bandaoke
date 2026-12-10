@@ -1,0 +1,31 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mixer · Bandaoke</title><link rel="stylesheet" href="/static/sq_desk.css?v=sq-ipad-layout-1"></head><body>
+<header><div class="title"><span class="led"></span><strong>BANDAOKE <em>MIXER</em></strong><small>SQ-RACK</small></div><nav aria-label="Mixer pages"><button data-mode="levels" aria-pressed="true">Faders</button><button data-mode="gain">Gain</button><button data-mode="peq">EQ / RTA</button><button data-mode="settings" aria-pressed="false">Settings</button></nav><label id="mixViewField"><span>Channel filter</span><select id="mixView" aria-label="Mixer view"><option value="">All channels</option></select></label><button id="groups" aria-expanded="false">Groups<span class="dropdownArrow" aria-hidden="true"></span></button></header>
+<div id="eqView" role="group" aria-label="Equaliser view" hidden>
+<button type="button" id="showPeq" aria-pressed="true" aria-controls="eq">PEQ</button>
+<button type="button" id="showGeq" aria-pressed="false" aria-controls="geq">GEQ</button>
+</div>
+<section class="eq" id="eq" hidden><div class="eqbar"><div class="eqTools"><strong id="peqTargetName"></strong><button id="sourceSetup" aria-expanded="false" aria-controls="sourcePanel">RTA source<span class="dropdownArrow" aria-hidden="true"></span></button><button id="sharedLive" hidden></button><button id="processingShow" aria-controls="processingPanel" aria-expanded="false">Processing</button><button id="eqOn">EQ</button><label>Band <select id="band"><option>1</option><option>2</option><option>3</option><option>4</option></select></label><label>Q <input type="range" id="width" min="0" max="1000" aria-label="Selected band Q"><output id="qval">—</output></label><label id="shapeField" hidden>Shape <select id="shape" aria-label="PEQ band shape"></select></label><button id="preHpf" hidden>Input HPF</button><output id="bandval"></output></div><button id="resetPeq">Reset PEQ</button></div><canvas aria-label="Four-band equaliser and live SQ spectrum"></canvas><div class="sourcebar" id="sourcePanel" hidden><select id="rtaSource" aria-label="SQ RTA subscription"><option value="0">Shared SQ RTA 1</option><option value="1">Shared SQ RTA 2</option><option value="channel" selected>Follow input / bus</option><option value="host">Show PC · SQ USB return</option><option value="usb">This browser · USB return</option></select><select id="audioInput" aria-label="RTA audio input" hidden></select><select id="captureLane" aria-label="USB capture channel" hidden></select><select id="hostDevice" aria-label="Show PC recording endpoint" hidden></select><select id="hostLanes" aria-label="SQ return channels" hidden></select><button id="hostSave" hidden>Assign return</button><button id="rtaReport">Save report</button><button id="closeSources">Close</button></div><output id="peak">Waiting for spectrum</output></section>
+<section id="geq" hidden><div class="eqbar"><div class="eqTools"><strong>Graphic EQ</strong><strong id="geqTargetName"></strong><span id="geqInfo"></span></div><button id="resetGeq">Reset GEQ</button></div><div id="geqBands"></div></section>
+<section id="viewSettings" hidden aria-label="Mixer view settings">
+<header class="groupToolbar">
+<select id="groupType" aria-label="Group type"><option value="view">View</option><option value="dca">DCA</option><option value="mute">Mute</option></select>
+<select id="groupSlot" aria-label="Group slot"></select>
+<input id="groupName" aria-label="Group name" placeholder="Name" maxlength="40">
+<button id="renameGroup">Rename</button><button id="clearGroup">Clear members</button>
+<button id="storeView">Save view</button><button id="deleteView">Delete view</button>
+</header>
+<section class="viewAvailable"><h2>Tap channels to select members</h2>
+<p id="groupEditStatus" aria-live="polite"></p><div id="viewTiles"></div></section>
+<section class="viewOrder"><h2>Selected channels in viewing order</h2><div id="viewSequence"></div></section>
+</section>
+<main id="mixerBank"><aside id="processingPanel" aria-label="Selected channel processing" hidden><header><strong id="processingName"></strong><button id="processingClose" aria-label="Hide processing">×</button></header><div id="processingControls"></div></aside><section id="bank" aria-label="Channel strips"></section><section id="busMaster" aria-label="Selected bus master" hidden></section><aside id="buses" aria-label="Mix selection"></aside></main>
+<section id="bankNav" aria-label="Scroll channels" hidden>
+<button id="bankPrev" aria-label="Previous channel bank">◀</button>
+<input id="bankScroll" type="range" min="0" max="1" value="0" aria-label="Horizontal channel scroll">
+<output id="bankRange" for="bankScroll"></output>
+<button id="bankNext" aria-label="Next channel bank">▶</button>
+</section>
+<footer><strong id="mixName">Main LR</strong><span id="stationFocus" aria-live="polite"></span><span id="status" role="status">Connecting to Mixing Station…</span><button id="introRoute">Intro route</button><button id="retry">Refresh</button></footer>
+<aside id="drawer" hidden><header><strong>Groups</strong><button id="close" aria-label="Close groups">✕</button></header><h2>Mute groups</h2><div id="mutes"></div><h2>Channel views</h2><div id="views"></div><details id="viewEditor"><summary>Edit a show view</summary><label>View name <input id="viewName" maxlength="40" list="savedViews"></label><datalist id="savedViews"></datalist><fieldset id="members"><legend>Visible channels</legend></fieldset><button id="saveView">Save view</button></details></aside>
+<dialog id="channelEditor" class="channelEditor"><header><strong id="channelEditorTitle">Channel</strong><button type="button" id="closeChannelEditor" aria-label="Close channel editor">×</button></header><label class="editorDelay">Delay <output id="editorDelayValue">0 ms</output><input type="range" id="editorDelay" min="0" max="341" step="0.1"></label><form id="editorNameForm" class="channelRename"><label>Channel name<input id="editorChannelName" required maxlength="24"></label><button>Save name</button></form><section class="editorColours"><strong>Channel colour</strong><div id="editorPalette"></div></section></dialog>
+<script src="/static/sq_desk.js?v=sq-ipad-layout-1"></script></body></html>

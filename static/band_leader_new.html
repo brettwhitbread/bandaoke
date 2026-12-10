@@ -1,0 +1,2506 @@
+<!doctype html>
+<html lang="en" class="bandaoke-operator leader-theme"><head><script src="/static/operator_stream_v70.js"></script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bandaoke · Band Leader</title><link rel="stylesheet" href="/static/leader_loading_v28.css"><link rel="stylesheet" href="/static/layout_v27.css"><link rel="stylesheet" href="/static/layout_v26.css"><link rel="stylesheet" href="/static/layout_v25.css"><link rel="stylesheet" href="/static/operator_v24.css">
+<style>
+:root{color-scheme:dark;font:14px system-ui,Segoe UI,Arial;background:#0c101b;color:#f5f5fc;--pink:#ff72d5}
+*{box-sizing:border-box}body{margin:0 auto;max-width:1440px;padding:16px}header,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{justify-content:space-between;margin-bottom:16px}
+h1{font-size:20px;margin:0;color:var(--pink)}h2{font-size:16px;margin:0}.muted{color:#a9b6d0;font-size:12px}.card{border:1px solid #38435c;border-radius:12px;background:#171e31;padding:14px;margin-bottom:12px}
+button,select,input{font:inherit;color:white;background:#232d45;border:1px solid #53617c;border-radius:8px;padding:8px 10px;min-height:38px}
+button{cursor:pointer}button:hover{border-color:#ff72d5}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #ff72d5}
+button:disabled{opacity:.45;cursor:default}.primary{background:#873362;border-color:#ef72c0}
+label{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:#b9c9e2}
+#song{min-width:210px;max-width:330px}#instrument{flex:1 1 220px;min-width:150px;max-width:500px}
+.controls{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:12px 0}.controls select{max-width:100%}
+.group{display:inline-flex;gap:4px;align-items:center}.group button{min-width:36px}
+#canvasWrap{position:relative;background:#0b1527;border:1px solid #ed73be;border-radius:9px;overflow:hidden;height:396px}
+#flow{display:block;width:100%;height:100%}
+#playhead{position:absolute;left:30%;top:0;bottom:0;border-left:2px solid #ff72d5;pointer-events:none}
+#playhead span{position:absolute;top:5px;left:5px;font-size:10px;color:#ff9ce0;white-space:nowrap}
+#position{width:100%;accent-color:#ff72d5}#status{color:#f5c78a;min-height:20px;margin-top:8px}
+#meta{font-size:12px;color:#b7c8e1}.value{font-variant-numeric:tabular-nums;font-weight:700}
+footer{font-size:11px;color:#9daec8;margin-top:10px}
+@media(max-width:700px){body{padding:8px}#canvasWrap{height:330px}.controls{gap:5px}#song{min-width:150px}}
+</style><style id="band-leader-flow-legibility">
+.controls:has(#bpmValue){
+ flex-wrap:nowrap;gap:5px;max-width:100%;overflow-x:auto;
+}
+.controls:has(#bpmValue)>*{flex:none;white-space:nowrap}
+.controls:has(#bpmValue)>label:first-child{flex:1 1 200px;min-width:130px;max-width:500px}
+.controls #instrument{min-width:0;width:0;flex:1 1 auto}
+.controls select,.controls button{padding-inline:6px}
+.controls .group{gap:3px}
+.controls .group button{min-width:30px}
+.controls [hidden]{display:none}
+@media(max-width:1250px){
+ .controls:has(#bpmValue){gap:4px}
+ .controls label{gap:3px}
+ .controls select,.controls button{padding-inline:4px}
+}
+</style>
+<style>#songSectionStrip span{position:absolute;text-align:center;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;border-right:1px solid #babdd8;font:600 12px/28px system-ui;color:white}</style><script src="/static/leader_frame.js"></script><style>
+ #leaderShow [hidden]{display:none!important}
+ #leaderShow .row:has(#showAudioMs){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr));gap:14px 24px}
+ #leaderShow label:has(output){display:grid;grid-template-columns:1fr auto;align-items:center}
+ #leaderShow label:has(output) input{grid-column:1/-1;grid-row:2;width:100%;margin:0;padding:0}
+ #leaderShow label:has(output) output{grid-column:2;grid-row:1;font-variant-numeric:tabular-nums}
+ </style><style>
+#transportControls {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin: 5px 0;
+  padding: 3px;
+  overflow-x: auto;
+  white-space: nowrap;
+}
+#transportControls > .row { display: contents; }
+#transportControls button, #transportControls select {
+  font-size: 12px;
+  padding: 5px 7px;
+  min-height: 34px;
+}
+#transportControls button, #transportControls span { flex: none; }
+#transportControls label { min-width: 0; flex: 0 1 auto; }
+#manualSong { min-width: 82px; width: 135px; max-width: 100%; }
+#nativeOutput { width: 120px; min-width: 92px; }
+</style><style>#transportControls { justify-content: space-between; gap: clamp(8px, 1vw, 18px); }
+#showClockGroup { display:inline-flex; align-items:baseline; gap:.4em; white-space:nowrap; font-variant-numeric:tabular-nums; }
+#leaderShow #showFinish.ready-to-complete:enabled { background:#ffda57; border-color:#ffeaa1; color:#211900; font-weight:700; }
+#canvasWrap #playhead {border:0;width:0;background:transparent}
+#canvasWrap #playhead span { color:white; text-shadow:0 1px 3px #160e1f; }
+#position { appearance:none; padding:0; border:0; background:transparent; cursor:pointer; }
+#position::-webkit-slider-runnable-track { height:7px; border-radius:8px; background:linear-gradient(to right,rgba(255,114,213,.685) var(--elapsed,0%),#394056 var(--elapsed,0%)); }
+#position::-webkit-slider-thumb { appearance:none; width:15px; height:15px; margin-top:-4px; border:1px solid white; border-radius:50%; background:#ffade8; }
+#position::-moz-range-track { background:#394056; height:7px; border-radius:8px; }
+#position::-moz-range-progress { background:rgba(255,114,213,.685); height:7px; }
+#position::-moz-range-thumb { background:#ffade8; border:1px solid white; border-radius:50%; }
+</style><style>
+#liveChannels{display:flex;gap:8px;flex-wrap:wrap;margin:7px 0}
+#liveChannels button{border-color:#ff72d5}
+#liveChannels .muted-channel{background:#272d3d;color:#b5bdcf;border-color:#737d92}
+#showStart[aria-busy=true]::after{content:"";display:inline-block;width:.85em;height:.85em;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;margin-left:.5em;animation:leader-spin .8s linear infinite}
+@keyframes leader-spin{to{transform:rotate(360deg)}}
+</style><script src="/static/headphone_sources_v18.js"></script><script src="/static/output_channels_v14.js"></script><style>#showClockGroup{order:1}#leaderShow #showNotice{order:2;margin-inline-start:auto;text-align:right;overflow-wrap:anywhere}</style><style>.pad-mode .group:has(#keyDown) button,.pad-mode .group:has(#bpmDown) button,.pad-mode #leaderShow,.pad-mode header button,.pad-mode #songSectionStrip,.pad-mode #canvasWrap~.row,.pad-mode #trace,.pad-mode #status{display:none!important}</style><style>#liveChannels button{box-sizing:border-box;width:var(--channel-width);flex:0 0 var(--channel-width);padding-inline:8px;font-family:inherit;font-weight:inherit;line-height:1.12;overflow-wrap:anywhere;box-sizing:border-box;width:var(--channel-width);flex:0 0 var(--channel-width);min-width:0;padding-inline:8px;white-space:normal;overflow-wrap:anywhere;min-height:38px}</style><style>.musician-new.pad-mode #songSectionStrip:not([hidden]){display:block!important}</style><style>#liveChannels{align-items:flex-start}.volume-cell{display:grid;width:var(--channel-width);gap:4px}.volume-cell input{width:100%;margin:0;display:none}#liveChannels.volumes-open .volume-cell input{display:block}</style><link rel="stylesheet" href="/static/mixer_v36.css"><script id="pad-page-refresh95">
+(function(){
+ function mount(){
+  if(!navigator.maxTouchPoints&&!('ontouchstart' in window)&&!navigator.standalone)return;
+  if(/^(localhost|127\.0\.0\.1|\[::1\])$/i.test(location.hostname))return;
+  var title=document.querySelector('h1');
+  if(!title||document.getElementById('padRefresh95'))return;
+  var row=document.createElement('div');
+  row.className='padRefreshRow95';
+  title.parentNode.insertBefore(row,title);
+  row.appendChild(title);
+  if(row.parentNode.tagName==='DIV'&&row.parentNode.parentNode.tagName==='HEADER')row.parentNode.classList.add('padRefreshHost95');
+  var button=document.createElement('button');
+  button.id='padRefresh95';button.type='button';button.textContent='Refresh';
+  button.setAttribute('aria-label','Refresh this page and reconnect to the show PC');
+  row.appendChild(button);
+  button.onclick=function(){
+   var page=window;
+   try{if(window.top.location.origin===location.origin)page=window.top}catch(e){}
+   var request=new XMLHttpRequest();
+   button.disabled=true;button.textContent='Checking…';
+   function retry(){button.disabled=false;button.textContent='Retry refresh'}
+   request.onload=function(){if(request.status>=200&&request.status<400)page.location.reload();else retry()};
+   request.onerror=request.ontimeout=retry;
+   request.open('GET','/static/layout_v26.css?refresh95='+Date.now(),true);
+   request.timeout=4000;request.send();
+  };
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount);else mount();
+})();
+</script><style>
+.padRefreshRow95{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0;flex:1 1 auto}
+header>.padRefreshHost95{flex:1 1 auto;min-width:0}
+.padRefreshRow95 h1{min-width:0;flex:1 1 auto}
+#padRefresh95{position:static;flex:0 0 auto;margin:0 0 0 auto;padding:4px 9px;min-height:28px;font:600 13px/1.15 sans-serif;white-space:nowrap;touch-action:manipulation}
+</style><style id="bandaoke-flow-ui-refresh-v2">
+/* Flow progress, compact control spacing, and readable channel buttons. */
+#songSectionStrip{display:block!important;position:relative!important;height:28px!important;min-height:28px!important;margin-top:4px!important;overflow:hidden!important;background:#101728!important;border-radius:4px}
+#songSectionStrip>div{position:absolute;inset:0;pointer-events:none}
+#songSectionStrip>div>span{box-sizing:border-box;position:absolute;inset-block:0;display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding:0 4px;border-right:1px solid #babdd8;font:600 12px/28px system-ui;color:white;background:#202940}
+#songSectionStrip>b{z-index:2;display:block;height:100%;max-width:100%;transition:none}
+#position{accent-color:#ff72d5}
+.controls label:has(#bars){margin-right:15px!important}
+.controls .group:has(#keyUp){margin-right:15px!important}
+#liveChannels button[data-mute]{box-sizing:border-box!important;width:max-content!important;min-width:var(--channel-width,52px)!important;flex:0 0 auto!important;font-size:inherit!important;white-space:nowrap!important;padding-inline:8px!important}
+#trace,#saveStartTrace{display:none!important}
+html.pad-mode #songSectionStrip:not([hidden]){display:block!important}
+html.musician-new.pad-mode label:has(select[aria-label="Guitar chord source"]){display:none!important}
+</style>
+<style id="dynamic-channel-row">
+#liveChannels#liveChannels {display:flex!important;box-sizing:border-box;width:100%!important;min-width:0;justify-content:center!important;flex-flow:row wrap!important;gap:8px!important}
+#liveChannels#liveChannels>.volume-cell {display:grid!important;grid-template-columns:minmax(0,1fr)!important;justify-items:center;flex:0 1 auto!important;width:max-content!important;min-width:0!important;max-width:100%!important}
+#liveChannels#liveChannels button {box-sizing:border-box;width:max-content!important;min-width:0!important;max-width:100%!important;flex:0 1 auto!important;padding-inline:10px!important;font-size:inherit!important;white-space:normal!important;overflow-wrap:anywhere!important}
+#liveChannels#liveChannels .volume-cell input[type=range] {width:44px!important;max-width:100%!important}
+</style></head><body>
+<header><div><h1>BANDAOKE <span>BAND LEADER</span></h1></div></header>
+<section class="card" id="leaderShow">
+ <div class="row"><strong>Show transport</strong><span id="showCurrent" role="status">Connecting to MC…</span><div id="showNotice" role="status"></div><span id="showClockGroup"><span id="time" class="value">0:00.0</span><span id="duration" class="muted"></span></span></div>
+ <div id="transportControls"><div class="row"><select hidden id="song"></select><label>Saved song <select id="manualSong"></select></label><button id="manualLoad">Load</button><button id="followMC" hidden>Follow MC queue</button></div>
+ <div class="row" style="margin:10px 0"><button id="showIntro" disabled>Play intro</button><button id="showStart" class="primary" disabled>Start song · waiting for MC</button><button id="showZero" disabled>Go to 0:00</button><button id="showFinish" disabled>Complete performance</button></div>
+ <div class="row"><button hidden id="toggle" class="primary">▶ Preview</button><button hidden id="reset">Stop / BAR −2</button><button id="nativeToggle" title="Use Rubber Band with the selected local audio output">Enable Native Audio</button> <select id="nativeOutput" aria-label="Native output"><option value="headphones">Headphones</option><option value="sq" selected>SQ USB assigned outputs</option></select>
+ </div></div><input id="position" type="range" min="0" max="240" step=".001" value="0" aria-label="Song position">
+
+ 
+ <details><summary>Intro and output timing</summary><div class="row"><span id="showIntroName"></span></div>
+ <div class="row"><label>Audio stem delay (PC / wired Flow follows) <input id="showAudioMs" type="range" min="0" max="1000" step="1" value="0"><output>0 ms</output></label><label>HDMI video added delay <input id="showVideoMs" type="range" min="0" max="500" step="1" value="0"><output>0 ms</output></label><label>Wi-Fi pad added delay <input id="showFlowMs" type="range" min="0" max="500" step="1" value="0"><output>0 ms</output></label></div>
+ <div class="row"><button id="showVideo">Open main output</button><button id="showMusician">Open wired Flow</button><a href="/static/band_leader_new.html?musician-pad" target="_blank">Musician pad display</a><span id="showRoute"></span></div></details>
+ <div style="margin-top:12px" id="liveChannels" role="group" aria-label="Playback channels"></div>
+</section>
+
+
+<section class="card">
+ <div class="row"><strong id="songTitle">Select a saved song</strong><span id="meta"></span></div>
+ <div class="controls">
+ <label>Instrument <select id="instrument"><option>No instrument loaded</option></select></label>
+ <label>View <select id="view"><option value="combined">Chords &amp; Lyrics</option><option value="notes">Notes</option><option value="tab">Tab</option><option value="chords">Chords</option><option value="all">All</option></select></label>
+ <label>Difficulty <select id="difficulty"><option value="full">Full</option><option value="moderate">Moderate</option><option value="basic">Basic</option></select></label>
+ <label>Visible bars <select id="bars"><option>4</option><option selected>6</option><option>8</option><option>10</option><option>12</option><option>16</option></select></label>
+ <div class="group"><button id="smaller" title="Decrease text size" aria-label="Decrease text size" style="font-size:14px;font-weight:800">A</button><button id="bigger" title="Increase text size" aria-label="Increase text size" style="font-size:22px;font-weight:800">A</button><span id="fontValue" class="muted">220%</span></div>
+ <div class="group"><button id="keyDown" aria-label="Lower key">−</button><span>Key <b id="keyValue" title="Concert key of the backing track">—</b></span><button id="keyUp" aria-label="Raise key">+</button></div>
+ <div class="group"><button id="bpmDown" title="Decrease tempo by 1 BPM without changing pitch">−</button><span id="bpmValue" class="value">121 BPM</span><button id="bpmUp" title="Increase tempo by 1 BPM without changing pitch">+</button></div>
+ </div>
+ <div id="canvasWrap"><canvas id="flow"></canvas></div>
+ <div id="songSectionStrip" aria-label="Song sections" style="position:relative;height:28px;margin-top:4px;overflow:hidden;background:#101728"><div></div><b aria-hidden="true" style="position:absolute;inset:0 auto 0 0;width:0;background:rgba(255,114,213,.601);pointer-events:none"></b></div>
+ <div id="trace" style="font-size:11px;color:#9db0cc;margin:7px 0" aria-live="polite"></div><div id="status" role="status">Loading saved song library…</div>
+ 
+</section>
+<script>
+let nativeAutoEnableAttempted=false;
+let nativeAutoEnableTimer=null;
+
+'use strict';
+const $=id=>document.getElementById(id);
+const musicianNew=location.pathname.endsWith("/musician_new.html")||location.pathname==="/musician";
+const isPadDisplay=musicianNew||new URLSearchParams(location.search).has("musician-pad");
+const state={countBeats:[],catalog:[],pkg:null,prep:null,track:null,position:0,duration:240,playing:false,last:0,lastClickBeat:-1,loading:0,role:'leader',font:2.2,bars:6,key:0,bpm:121,baseBpm:121,preRollStart:-4,countStart:-2,firstBarTime:0,view:'combined',difficulty:'full',events:[],chords:[],lyrics:[],barsData:[],sections:[]};
+const num=v=>v===null||v===undefined||v===''?null:Number.isFinite(Number(v))?Number(v):null;
+const arr=x=>Array.isArray(x)?x:[];
+const field=(obj,...keys)=>{for(const k of keys)if(obj&&obj[k]!==undefined&&obj[k]!==null)return obj[k];return null};
+const timeOf=o=>num(field(o,'timeOverride','time','seconds','start','t','timestamp'));
+const fmt=t=>{t=Math.max(0,t||0);return Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')+'.'+Math.floor((t%1)*10)};
+function setStatus(s){$('status').textContent=s}
+function prepOf(pkg){let p=field(pkg,'project','preparation','details')||{};if(typeof p==='string'){try{p=JSON.parse(p)}catch{p={}}}return p}
+let auditedAliveTracks=null,auditedProject=null,auditedTrackCache=null;
+async function prepareAuditedTracks(pkg,token){
+ auditedAliveTracks=auditedProject=auditedTrackCache=null;
+ if(pkg.id!=='d82c4854f3244eddbedbf455e3ad0fe4')return;
+ const response=await fetch('/static/alive-gp-corrected.json');
+ if(!response.ok)throw Error('Could not load the verified Guitar Pro tracks');
+ const data=await response.json();
+ if(token!==state.loading)return;
+ auditedAliveTracks=new Map(data.tracks.map(track=>[track.id,track]));
+}
+function tracksOf(p){const g=field(p,'gpInstrumentFlow','gp_instrument_flow','instrumentFlow')||{};const t=field(g,'tracks')||field(p,'gpTracks','instrumentTracks')||[];const tracks=Array.isArray(t)?t:Object.values(t);
+ if(!tracks.length&&Array.isArray(g.notes)&&g.notes.length){
+  return [{...g,id:'legacy-bass',name:'Bass (previous import)',strings:g.strings||['G','D','A','E']}];
+ }
+ if(!auditedAliveTracks)return tracks;
+ if(auditedProject===p)return auditedTrackCache;
+ auditedProject=p;
+ return auditedTrackCache=tracks.map(track=>{
+  const source=String(track.id||'').match(/^Pearl Jam-Alive-09-15-2026(?: \(1\)){0,2}\.gp::repeat-v2::([0-3])$/);
+  const corrected=source&&auditedAliveTracks?.get(source[1]);
+  // Apply only to the known broken snapshots, not a fresh import.
+  const oldCounts=[2151,851,4627,764];
+  if(!corrected||track.notes?.length!==oldCounts[Number(source[1])])return track;
+  const saved=new Map(track.notes.map(n=>[n.id.split('::').at(-1),n]));
+  // The old repeat adds one extra bar after the first ending. Preserve
+  // existing per-note overrides by the source note and its occurrence.
+  const oldBar=corrected.oldIndices;
+  return {...track,strings:corrected.strings,notes:corrected.notes.map(n=>{
+   const [prefix,index]=n.id.split('-play-'),mapped=oldBar[Number(index)];
+   const existing=saved.get(prefix+'-play-'+mapped);
+   return {...existing,id:existing?.id??n.id,beat:n.start_beats,midi:n.midi,fret:n.fret,
+    string:n.string_name,note:n.note,duration:n.duration_beats,sourceBar:n.source_bar,
+    tie:n.tie_destination,attack:!n.tie_destination,slide:n.slide_flags,harmonic:n.harmonic};
+  })};
+ });
+}
+function noteTime(n,t){
+ // Match the Song Manager workspace GP-note calculation exactly. The GP
+ // track's kvStartBar and beatOffset are in beat units, not seconds.
+ const override=num(n.timeOverride);if(override!==null)return override;
+ const raw=num(field(n,'beat','start_beats','startBeat'));
+ if(raw===null)return timeOf(n);
+ const x=Number(t.tabBars??(t.barCorrection==='two-to-one'?2:1)),y=Number(t.trackBars??1),start=Number(t.kvStartBar??0);
+ const mapped=Number.isInteger(x)&&x>=1&&x<=5&&Number.isInteger(y)&&y>=1&&y<=5;
+ const beat=(mapped?raw*y/x+(Number.isFinite(start)?start:0):raw)+(Number(t.beatOffset)||0);
+ return state.timing.beatTime(beat);
+}
+function noteName(n){if(typeof n.note==='string')return n.note;const m=num(field(n,'midi','pitch'));return m===null?'': ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'][((m%12)+12)%12]+(Math.floor(m/12)-1)}
+function normalizeWords(p){
+ const result=[];
+ for(const section of arr(p.lyrics?.sections))for(const w of arr(section.words)){
+  const t=num(field(w,'time','timeOverride','start','startTime'));
+  const word=String(field(w,'text','word','lyric','label')||'').trim();
+  if(t!==null&&word)result.push({time:t+(num(p.lyrics?.offset)||0),text:word});
+ }
+ state.lyricSource='project.lyrics.sections[].words';return result;
+}
+function normalizeSections(p){const src=field(p,'sections','songSections')||p.tempo?.sections||[];return arr(src).map(s=>({time:timeOf(s),name:String(field(s,'name','label','title')||'')})).filter(s=>s.time!==null)}
+// Same anchor validation, interpolation and meter rules as Song Manager.
+function makeTiming(tempo){
+ const bpm=num(tempo.bpm)||120,anchor=num(tempo.anchor)||0,meter=num(tempo.meter)||4;
+ const base={beat:0,time:anchor},pins=[base];
+ const raw=arr(tempo.pins).filter(p=>p.beat!==0&&Number.isFinite(p.beat)&&Number.isFinite(p.time));
+ for(const direction of [-1,1]){
+  let previous=base;
+  for(const pin of raw.filter(p=>direction*p.beat>0).sort((a,b)=>direction*(a.beat-b.beat))){
+   const beatGap=Math.abs(pin.beat-previous.beat),timeGap=direction*(pin.time-previous.time);
+   if(timeGap/beatGap>=.20&&timeGap/beatGap<=2){pins.push(pin);previous=pin}
+  }
+ }
+ pins.sort((a,b)=>a.beat-b.beat);
+ const meterChanges=arr(tempo.meterChanges);
+ function beatAtBar(bar){
+  if(bar<1)return bar*meter;
+  let beat=0,last=1,current=meter;
+  for(const change of meterChanges){
+   if(change.bar>=bar)break;
+   beat+=(change.bar-last)*current;last=change.bar;current=change.beats;
+  }
+  return beat+(bar-last)*current;
+ }
+ function beatTime(beat){
+  if(pins.length===1)return anchor+beat*60/bpm;
+  let left=0,right=pins.length-1;
+  while(right-left>1){
+   const middle=Math.floor((left+right)/2);
+   if(beat<=pins[middle].beat)right=middle;else left=middle;
+  }
+  const a=pins[left],b=pins[right];
+  return a.time+(beat-a.beat)*(b.time-a.time)/(b.beat-a.beat);
+ }
+ const signatures=new Map(meterChanges.map(change=>[Number(change.bar),change.beats+'/'+(change.unit||4)]));
+ return {beatAtBar,beatTime,signatures};
+}
+function buildBarGrid(timing,duration){
+ const bars=[];
+ for(let bar=-2;bar<=2000;bar++){
+  if(bar===0)continue;
+  const first=timing.beatAtBar(bar),next=timing.beatAtBar(bar===-1?1:bar+1);
+  const time=timing.beatTime(first);
+  if(time>duration+8)break;
+  const beats=[];
+  for(let beat=first+1;beat<next;beat++)beats.push(timing.beatTime(beat));
+  const signature=timing.signatures.get(bar);
+  bars.push({time,label:'BAR '+bar+(signature?'  '+signature:''),bar,beats});
+ }
+ return bars;
+}
+function countInBeat(time){
+ if(time<state.countStart||time>=state.firstBarTime)return -1;
+ return state.countBeats.findLastIndex(beat=>beat<=time);
+}
+let mixCtx=null,previewBuffer=null,previewSource=null,previewKey=null,mixInfo=null;
+
+let previewRate=1,previewClockStart=0;
+let mixGeneration=0,mixAbort=null,settingsBusy=false;
+let requestedSettings=null,settingsRevision=0,settingsTimer=null;
+let previewTransition=null;
+const previewGains=new WeakMap();
+let nativeEnablePending=false;
+const nativeOwner=Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('');
+const nativeStatusUrl='/api/band-leader/native?owner='+nativeOwner;
+let restoringTransport=true, externalRevision=0;
+let nativeMode=false,nativeLoaded=false,nativeBusy=false,nativeStarted=false;
+let nativePlayWall=0,nativeAppliedDelay=0,nativeStartupDelay=0;
+let nativeOrigin=0,nativeTransportRevision=0,nativeDisplaySample=null;
+let nativeRendered=false,nativeDisplayRate=1,nativeStarting=false,transportPending=false;
+let confirmedNativeMask=null;
+function nativeMaskKey(song,muted,countOn){
+ return JSON.stringify([String(song),muted,countOn!==false]);
+}
+async function nativeCall(payload){
+ const requestStarted=performance.now();
+ const updatesMask=['load','headphone-settings','live-mutes','release'].includes(payload.action);
+ if(updatesMask)confirmedNativeMask=null;
+ if(payload.action==='play'&&nativeLoaded){
+  const muted=liveChannels.values(),count_on=liveChannels.countEnabled();
+  if(confirmedNativeMask!==nativeMaskKey(state.pkg.id,muted,count_on))
+   await nativeCall({action:'live-mutes',song_id:state.pkg.id,muted,count_on});
+ }
+ if(['load','headphone-settings'].includes(payload.action))payload={...payload,muted:liveChannels.values(),levels:liveChannels.gains(payload.mode==='sq'),
+  count_beats:backingCountBeats().slice(-4),pre_roll:state.preRollStart,count_on:liveChannels.countEnabled()};
+ if(['load','live-levels','live-mutes'].includes(payload.action))payload.mix_controls=liveChannels.snapshot();
+ if(payload.action==='play')payload.entry_id=window.transportEntry?.()??null;
+ let r;
+ try{
+  r=await fetch('/api/band-leader/native',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({...payload,owner:nativeOwner})});
+ }catch(error){
+  throw Error('Bandaoke server did not respond to Native Audio ('+payload.action+'). Check the server window.');
+ }
+ const data=await r.json().catch(()=>null);
+ if(!data||!r.ok){
+  const message=data?.error||'Native audio returned HTTP '+r.status+' during '+payload.action;
+  if(/Native Audio belongs to another Band Leader page/i.test(message))nativeLoaded=nativeStarted=false;
+  throw Error(message);
+ }
+ if(updatesMask&&payload.action!=='release')
+  confirmedNativeMask=nativeMaskKey(payload.song_id,payload.muted,payload.count_on);
+ if(startTrace&&['play','pause','live-mutes'].includes(payload.action)){
+  const elapsed=performance.now()-requestStarted;
+  const resource=performance.getEntriesByName(new URL('/api/band-leader/native',location.href).href)
+   .filter(entry=>entry.startTime>=requestStarted&&entry.initiatorType==='fetch').at(-1);
+  (startTrace.commands??=[]).push({action:payload.action,elapsedMs:Math.round(elapsed),
+   beforeRequestMs:resource?.requestStart?Math.round(resource.requestStart-resource.startTime):null,
+   bridge:data.bridge_timing??null});
+ }
+ return data;
+}
+async function nativeLoad(){
+ if(!nativeMode)return;
+ const id=String($('song').value);if(!id)return;
+ const data=await nativeCall({action:'load',song_id:id,bpm:state.bpm,key:state.key,position:state.position,mode:$('nativeOutput').value});
+ nativeOrigin=data.start??0;nativeRendered=Boolean(data.rendered);externalRevision=data.external_revision;
+ if(!data.ready||String(data.song_id)!==id)throw Error('Native Audio did not prepare the selected song.');
+ nativeConfirmedAt=performance.now();
+ nativeLoaded=true;setStatus(data.output_device ? 'Loaded '+data.output_device.name+' · '+data.output_channels+' outputs · '+data.sample_rate+' Hz' : 'Native Rubber Band loaded · headphones');
+}
+async function nativeAction(payload){
+ if(!nativeMode)return;
+ try{if(!nativeLoaded)await nativeLoad();return await nativeCall(payload)}
+ catch(e){state.playing=false;$('toggle').textContent='▶ Play';setStatus('Native audio error: '+e.message);throw e}
+}
+let startTrace=null;
+const previousTransportTraces=[];
+function traceFrame(now){
+ if(!startTrace || now-startTrace.start>10000 || now-startTrace.last<50)return;
+ startTrace.last=now;
+ startTrace.frames.push([Math.round(now-startTrace.start),state.position,flowPaintPosition,state.playing,nativeStarted]);
+}
+function beginStartTrace(){
+ if(startTrace){
+  previousTransportTraces.push(startTrace);
+  if(previousTransportTraces.length>5)previousTransportTraces.shift();
+ }
+ const start=performance.now();
+ startTrace={start,last:-Infinity,leaderButtonToTraceMs:Number.isFinite(window.leaderStartClickAt)?Math.round(start-window.leaderStartClickAt):null,song:state.pkg?.title,mode:$('nativeOutput').value,native:nativeMode,
+   bpm:state.bpm,baseBpm:state.baseBpm,barMinus2:state.preRollStart,origin:nativeOrigin,
+   startPosition:state.position,audioDelayMs:$('showAudioMs').value,
+   clickStem:liveChannels.hasClickStem(),generatedCount:backingCountBeats(),
+   frameColumns:['ms','transportSeconds','drawnSeconds','playing','nativeStarted'],
+   sampleColumns:['receivedMs','position','firstOutputWaitMs','appliedDelayMs','countRouted','bufferGaps','underflows'],
+   frames:[],samples:[]};
+}
+const exportTrace=document.createElement('button');exportTrace.id='saveStartTrace';
+exportTrace.textContent='Save start trace';
+exportTrace.onclick=()=>{
+ if(!startTrace){setStatus('Start a song first to record its timing.');return;}
+ const url=URL.createObjectURL(new Blob([JSON.stringify({...startTrace,previous:previousTransportTraces},null,2)],{type:'application/json'}));
+ const link=document.createElement('a');link.href=url;link.download='bandaoke-start-trace.json';link.click();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+};
+$('toggle').insertAdjacentElement('afterend',exportTrace);
+function recordNativePosition(status,sent,received){
+ if(startTrace && received-startTrace.start<=10000)startTrace.samples.push([
+  Math.round(received-startTrace.start),status.position,status.output_wait_ms,status.delay_ms,status.count_routed,status.buffer_gaps,status.device_underflows]);
+ if(!nativePositionConfirmed && status.playing && Number.isFinite(status.position) &&
+    nativeStartPosition!==null && status.position>nativeStartPosition+0.0001){
+  nativePositionConfirmed=true;
+  state.position=status.position;
+ }
+ nativeAppliedDelay=status.delay_ms??Number($('showAudioMs').value);
+ nativeDisplaySample={
+  revision:nativeTransportRevision,position:status.position,time:received,
+  rate:Number(status.bpm)/state.baseBpm
+ };
+}
+let nativeStartPosition=null;
+let nativePositionConfirmed=false;
+function audibleFlowPlaying(){
+ if(!nativeMode)return state.playing;
+ return state.playing && (state.position<nativeOrigin || (nativeStarted && nativePositionConfirmed));
+}
+async function sampleStart(revision){
+ if(revision!==nativeTransportRevision || !state.playing || !nativeStarted || nativePositionConfirmed)return;
+ await pollNative();
+ if(revision===nativeTransportRevision && state.playing && nativeStarted && !nativePositionConfirmed)
+  setTimeout(()=>sampleStart(revision),45);
+}
+async function startNative(){
+ nativeStartPosition=state.position;
+ nativePositionConfirmed=false;
+ const revision=nativeTransportRevision,sent=performance.now();
+ nativePlayWall=performance.now();nativeStartupDelay=Number($('showAudioMs').value);
+ const status=await nativeAction({action:'play',delay_ms:Number($('showAudioMs').value)});
+ if(revision!==nativeTransportRevision||!nativeMode)return;
+ if(startTrace)startTrace.nativeStart={requestMs:Math.round(performance.now()-sent),device:status.start_timing??null};
+ if(status.playing){
+  nativeStarted=true;
+ 
+  state.position=status.position;
+  setTimeout(()=>sampleStart(revision),45);
+  nativeDisplayRate=status.bpm/state.baseBpm;
+  recordNativePosition(status,performance.now(),performance.now());
+ }
+}
+async function nativeSettings(bpm,key){
+ const revision=nativeTransportRevision;
+ const started=performance.now();
+ const songId=String(state.pkg.id);
+ const request=nativeRendered
+  ?{action:'headphone-settings',song_id:songId,mode:'headphones',bpm,key}
+  :{action:'settings',bpm,key};
+ let result=await nativeCall(request);
+ let resultReceivedAfterPoll=false;
+ if(result.pending||(result.playing&&(result.bpm!==bpm||result.key!==key))){
+  const deadline=performance.now()+5000;
+  do{
+   const eventStatus=await nextNativeConfirmation();
+   if(eventStatus){
+    result=eventStatus;
+    resultReceivedAfterPoll=true;
+    if(String(result.song_id)!==songId)throw Error('The active native song has changed');
+    if(result.bpm===bpm&&result.key===key)break;
+    continue;
+   }
+   await new Promise(resolve=>setTimeout(resolve,120));
+   const response=await fetch(nativeStatusUrl,{credentials:'same-origin',cache:'no-store'});
+   result=await response.json();
+   resultReceivedAfterPoll=true;
+   if(!response.ok)throw Error(result.error||'Could not check the Native Audio switch');
+   if(String(result.song_id)!==songId)throw Error('The active native song has changed');
+   if(result.bpm===bpm&&result.key===key)break;
+  }while(performance.now()<deadline);
+ }
+ if(revision===nativeTransportRevision&&result?.playing){
+  const now=performance.now();
+  // The render may take seconds. The returned position was sampled
+  // after the render and belongs near the response time.
+  recordNativePosition(result,resultReceivedAfterPoll||nativeRendered?now:started,now);
+ }
+ return result;
+}
+let lastAudioHealth='';
+let nativeConfirmedAt=-Infinity, nextIdleNativeCheck=0;
+function nativeStageReady(){
+ return nativeLoaded&&performance.now()-nativeConfirmedAt<2000;
+}
+async function pollNative(){
+ if(!nativeMode||!nativeLoaded||nativeBusy)return;
+ nativeBusy=true;
+ const revision=nativeTransportRevision,sent=performance.now();
+ try{const r=await fetch(nativeStatusUrl,{cache:'no-store'});if(r.ok){const s=await r.json();
+  applyNativeStatus(s,sent,revision);
+ }}catch(e){}finally{nativeBusy=false}
+}
+function applyNativeStatus(s,sent,revision){
+  if(revision!==nativeTransportRevision)return;
+  if(s.owned===true&&s.ready&&String(s.song_id)===String(state.pkg?.id)){
+   nativeConfirmedAt=performance.now();
+   if(nativeLoaded&&s.external_revision!==externalRevision&&!transportPending&&!scrubActive){
+    externalRevision=s.external_revision;
+    state.position=s.position;state.playing=nativeStarted=nativePositionConfirmed=s.playing;
+    recordNativePosition(s,sent,performance.now());
+    $('toggle').textContent=s.playing?'❚❚ Pause':'▶ Play';updatePosition();
+   }
+  }
+  if(nativeLoaded&&(s.owned===false||s.owned===true&&(!s.ready||String(s.song_id)!==String(state.pkg?.id)))){
+   nativeLoaded=nativeStarted=state.playing=false;
+   $('toggle').textContent='▶ Play';
+   setStatus('Native Audio session ended.');return;
+  }
+  if(!nativeStarted||scrubActive||s.song_id!==String($('song').value))return;
+  if(s.ready&&s.playing&&state.playing){
+   recordNativePosition(s,sent,performance.now());
+  }
+  if(s.ready&&!s.playing&&state.playing&&state.position>=nativeOrigin){
+   state.position=s.position;state.playing=false;if(s.position>=s.duration-.04)window.showSongEnded?.();
+   $('toggle').textContent='▶ Play';updatePosition();
+  }
+  const health=[s.buffer_gaps||0,s.device_underflows||0,s.clipped_blocks||0];
+  const summary=health.join('/');
+  if(summary!==lastAudioHealth&&health.some(Boolean))
+   setStatus('Native audio: '+health[0]+' buffer gaps, '+health[1]+' device underflows, '+health[2]+' clipped blocks');
+  lastAudioHealth=summary;
+  if(s.error)setStatus('Native audio error: '+s.error);
+}
+
+
+function audioCtx(){
+ return mixCtx||(mixCtx=new (window.AudioContext||window.webkitAudioContext)());
+}
+function previewOrigin(){return mixInfo?.origin??0}
+function previewTempo(bpm=state.bpm){
+ return Number((bpm/state.baseBpm).toFixed(9));
+}
+function previewPosition(ts){
+ let time=mixCtx.currentTime;
+ if(ts!==undefined&&mixCtx.state==='running'&&mixCtx.getOutputTimestamp){
+  const stamp=mixCtx.getOutputTimestamp();
+  if(stamp.performanceTime>0&&stamp.contextTime>=0)
+   time=Math.min(time,stamp.contextTime+Math.max(0,(ts-stamp.performanceTime)/1000));
+ }
+ const old=previewTransition;
+ if(old&&time<old.when)return previewOrigin()+(time-old.start)*old.rate;
+ if(old){previewTransition=null;old.commit();}
+ return previewOrigin()+(time-previewClockStart)*previewRate;
+}
+function capturePreviewPosition(){
+ if(!nativeMode&&previewSource)state.position=previewPosition(performance.now());
+}
+function stopStems(){
+ cancelCount();
+ window.clearLeaderAudio?.();
+ const source=previewSource;
+ previewSource=null;
+ const transition=previewTransition;
+ previewTransition=null;
+ if(transition){transition.source.stop();disconnectPreviewSource(transition.source);transition.commit()}
+ if(source){source.stop();disconnectPreviewSource(source)}
+}
+function resetPreview(){
+ stopStems();
+ mixAbort?.abort();
+ mixGeneration++;
+ previewBuffer=mixInfo=previewKey=null;
+ previewRate=1;
+ state.wavePeaks=null;
+}
+async function mixResponse(path,query,signal){
+ const r=await fetch('/api/band-leader/mix'+path+'?'+query,{signal,cache:'no-store'});
+ if(!r.ok)throw Error((await r.json()).error||'Audio HTTP '+r.status);
+ return r;
+}
+async function previewWaveform(buffer,rate){
+ const size=Math.max(1,Math.round(buffer.sampleRate*.02/rate));
+ const count=Math.ceil(buffer.length/size);
+ const peaks=new Float32Array(count);
+ for(let channel=0;channel<buffer.numberOfChannels;channel++){
+  const samples=buffer.getChannelData(channel);
+  for(let i=0;i<count;i++){
+   let peak=peaks[i];
+   const end=Math.min((i+1)*size,samples.length);
+   for(let j=i*size;j<end;j++)peak=Math.max(peak,Math.abs(samples[j]));
+   peaks[i]=peak;
+   if(i%750===749)await new Promise(resolve=>setTimeout(resolve,0));
+  }
+ }
+ return {peaks,bucket:size/buffer.sampleRate*rate,duration:buffer.duration*rate};
+}
+function showWaveform(wave){
+ state.wavePeaks=wave.peaks;state.waveBucket=wave.bucket;state.waveDuration=wave.duration;
+ // The aligned audio mix owns the performance end.
+ const mediaDuration=Number(mixInfo?.duration);
+ const audioDuration=Number.isFinite(mediaDuration)&&mediaDuration>0?mediaDuration:Number(wave.duration);
+ const end=previewOrigin()+audioDuration;
+ if(Number.isFinite(end)&&end>0&&Math.abs(end-state.duration)>.001){
+  state.duration=end;$('position').max=String(end);
+  state.barsData=buildBarGrid(state.timing,state.duration);
+  state.barSpan=barInterval();
+  const meta=$('meta');
+  if(meta)meta.textContent=meta.textContent.replace(/\b\d+ bars\b/,state.barsData.filter(bar=>bar.bar>0&&bar.time<end).length+' bars');
+ }
+}
+function connectPreviewSource(source){
+ const gain=mixCtx.createGain();
+ source.connect(gain);gain.connect(window.leaderAudioOut?.(mixCtx)??mixCtx.destination);
+ previewGains.set(source,gain);
+ return gain.gain;
+}
+function disconnectPreviewSource(source){
+ source.disconnect();previewGains.get(source)?.disconnect();
+}
+function finishPreviewSource(source,buffer,rate){
+ source.onended=()=>{
+  if(previewSource!==source){disconnectPreviewSource(source);return}
+  disconnectPreviewSource(source);previewSource=null;window.clearLeaderAudio?.();
+  if(previewTransition){const transition=previewTransition;previewTransition=null;transition.commit()}
+  state.playing=false;state.position=previewOrigin()+buffer.duration*rate;window.showSongEnded?.();
+  $('toggle').textContent='▶ Play';updatePosition();
+ };
+}
+function setPreview(buffer,key,rate,wave,onCommit=()=>{}){
+ const active=previewSource;
+ if(nativeMode||!active||!state.playing||mixCtx.currentTime<previewClockStart){
+  capturePreviewPosition();
+  stopStems();
+  previewBuffer=buffer;previewKey=key;previewRate=rate;
+  showWaveform(wave);onCommit();draw();
+  if(!nativeMode&&state.playing)startStems();
+  return;
+ }
+ const when=mixCtx.currentTime+.025;
+ const songTime=previewOrigin()+(when-previewClockStart)*previewRate;
+ const offset=(songTime-previewOrigin())/rate;
+ if(offset>=buffer.duration){
+  stopStems();state.playing=false;state.position=previewOrigin()+buffer.duration*rate;
+  $('toggle').textContent='▶ Play';
+  previewBuffer=buffer;previewKey=key;previewRate=rate;
+  showWaveform(wave);onCommit();updatePosition();return;
+ }
+ const source=headphoneSources.source(mixCtx,buffer);
+ const gain=connectPreviewSource(source),oldGain=previewGains.get(active)?.gain;
+ const fade=when+.035;
+ if(oldGain){oldGain.setValueAtTime(1,when);oldGain.linearRampToValueAtTime(0,fade)}
+ gain.setValueAtTime(0,when);gain.linearRampToValueAtTime(1,fade);
+ source.start(when,offset);
+ active.stop(fade);
+ previewTransition={source:active,when,start:previewClockStart,rate:previewRate,
+  commit(){showWaveform(wave);onCommit()}};
+ previewSource=source;previewClockStart=when-offset;
+ previewBuffer=buffer;previewKey=key;previewRate=rate;
+ finishPreviewSource(source,buffer,rate);
+}
+async function prepareMix(key,bpm=state.bpm){
+ const generation=++mixGeneration;
+ mixAbort?.abort();mixAbort=new AbortController();
+ const signal=mixAbort.signal;
+ const query=new URLSearchParams({id:String($('song').value)});
+ const mask='all-stems';
+ const info=mixInfo?.liveMask===mask?mixInfo:await (await mixResponse('',query,signal)).json();
+ if(generation!==mixGeneration)return null;
+ info.liveMask=mask;mixInfo=info;
+ const rate=previewTempo(bpm);
+ query.set('key',key);query.set('rate',rate);query.set('signature',info.signature);
+ const response=await mixResponse('/audio',query,signal);
+ const buffer=await audioCtx().decodeAudioData(await response.arrayBuffer());
+ if(generation!==mixGeneration)return null;
+ await headphoneSources.load(buffer,query,SongOutputs.open(state.pkg,state.prep).tracks.length,signal);
+ if(generation!==mixGeneration)return null;
+ const wave=await previewWaveform(buffer,rate);
+ if(generation!==mixGeneration)return null;
+ return {buffer,rate,wave};
+}
+async function loadNativeWaveform(id, token){
+ const generation = ++mixGeneration;
+ mixAbort?.abort();
+ mixAbort = new AbortController();
+ const query = new URLSearchParams({id});
+ const response = await mixResponse('', query, mixAbort.signal);
+ const info = await response.json();
+ if(token !== state.loading || generation !== mixGeneration) return;
+ if(!Array.isArray(info.peaks) || !(info.bucket > 0)) throw Error('Invalid combined waveform');
+ mixInfo = {...info, liveMask:'all-stems'};
+ showWaveform({peaks:info.peaks, bucket:info.bucket, duration:info.duration});
+ updatePosition();
+ // Native startup owns its own status message, including the Retry prompt.
+ if(!nativeMode && !nativeAutoEnableAttempted) setStatus('Combined waveform ready');
+}
+async function loadMix(key,bpm=state.bpm){
+ const mix=await prepareMix(key,bpm);
+ if(!mix)return false;
+ setPreview(mix.buffer,key,mix.rate,mix.wave);
+ return true;
+}
+async function startStems(){
+ if(nativeMode||!previewBuffer||!state.playing)return;
+ const ctx=audioCtx(),buffer=previewBuffer,generation=mixGeneration;
+ try{
+  if(ctx.state!=='running')await ctx.resume();
+  if(!state.playing||previewSource||nativeMode||buffer!==previewBuffer||generation!==mixGeneration)return;
+  const position=state.position,origin=previewOrigin();
+  const offset=Math.max(0,(position-origin)/previewRate);
+  if(offset>=buffer.duration){
+   state.playing=false;$('toggle').textContent='▶ Play';updatePosition();return;
+  }
+  const now=ctx.currentTime;
+  const source=headphoneSources.source(ctx,buffer);
+  connectPreviewSource(source);
+  const when=now+Math.max(0,(origin-position)/previewRate);
+  previewClockStart=when-offset;
+  scheduleCount(position,now,previewRate);
+  source.start(when,offset);
+  previewSource=source;
+  finishPreviewSource(source,buffer,previewRate);
+ }catch(e){
+  if(generation!==mixGeneration)return;
+  state.playing=false;$('toggle').textContent='▶ Play';setStatus('Preview failed: '+e.message);
+ }
+}
+function guitarChordName(notes){
+ const pitches=[...new Set(notes.map(n=>num(n.midi)).filter(n=>n!==null).map(n=>((n%12)+12)%12))];
+ if(pitches.length<2)return '';
+ const names=['C','C#','D','Eb','E','F','F#','G','Ab','A','Bb','B'];
+ const patterns=[['', [0,4,7]],['m',[0,3,7]],['sus4',[0,5,7]],['sus2',[0,2,7]],['5',[0,7]],['dim',[0,3,6]],['aug',[0,4,8]],['7',[0,4,7,10]],['m7',[0,3,7,10]],['maj7',[0,4,7,11]]];
+ const bass=notes.map(n=>num(n.midi)).filter(n=>n!==null).sort((a,b)=>a-b)[0];
+ let matches=[];
+ for(let root=0;root<12;root++)for(const [suffix,intervals] of patterns){
+  const expected=intervals.map(i=>(root+i)%12);
+  if(pitches.length===expected.length&&pitches.every(n=>expected.includes(n)))matches.push({root,suffix,score:(bass%12===root?10:0)+(suffix==='5'?0:1)});
+ }
+ matches.sort((a,b)=>b.score-a.score);
+ return matches.length?names[matches[0].root]+matches[0].suffix:'';
+}
+const flowPreference95 = 'bandaoke.musician.flow-selection';
+function readFlow95() {
+ try { return JSON.parse(localStorage.getItem(flowPreference95)) || {}; }
+ catch { return {}; }
+}
+function saveFlow95(field, value) {
+ try { localStorage.setItem(flowPreference95, JSON.stringify({...readFlow95(), [field]:value})); }
+ catch {}
+}
+function assignedFlow95(tracks, project) {
+ return tracks.filter(track => {
+  const assignment = track.savedChordCollection ? project.rhythmGuitar?.showOutput : track.showOutput;
+  const notes = track.notes || track.events;
+  const notation = track.savedChordCollection || Array.isArray(notes) && notes.some(note => track.percussion || note.fret != null);
+  if (!assignment?.id || !notation) return false;
+  const bank = project.outputChannels;
+  return !Array.isArray(bank) || bank.some(channel => channel.id === assignment.id);
+ });
+}
+function flowChannel95(track, project) {
+ return track.savedChordCollection ? project.rhythmGuitar?.showOutput : track.showOutput;
+}
+
+function linkedNotationOutput(track,project){
+ const assignment=track.savedChordCollection?project.rhythmGuitar?.showOutput:track.showOutput;
+ if(!assignment?.id)return null;
+ const bank=project.outputChannels;
+ return Array.isArray(bank)?bank.find(channel=>channel.id===assignment.id)||null:assignment;
+}
+function trackIdentity(t,index){return String(t.id??t.trackId??t.name??index)}
+function selectableTracks(p){const tracks=tracksOf(p).slice();if(arr(p.rhythmGuitar?.pins).some(c=>timeOf(c)!==null&&String(field(c,'chord','label','text')||'').trim()))tracks.push({id:'__saved_rhythm_chords__',name:'Rhythm Guitar | Saved Chords (Song Manager)',instrument:'rhythm guitar',savedChordCollection:true,notes:[]});return isPadDisplay?assignedFlow95(tracks,p):tracks}
+function trackType(t){return String([t.name,t.instrument,t.role,t.type].filter(Boolean).join(' ')).toLowerCase()}
+function savedChordEvents(t,p){
+ if(t.savedChordCollection)return arr(p.rhythmGuitar?.pins).map(c=>({time:timeOf(c),text:String(field(c,'chord','label','text')||'').trim(),source:'project.rhythmGuitar.pins',sourceTrackId:'__saved_rhythm_chords__',original:c})).filter(c=>c.time!==null&&c.text).sort((a,b)=>a.time-b.time);
+ // Chords must be explicitly attached to this selected instrument. A chord
+ // inferred from a group of pitches is not an authoritative saved chord.
+ const collections=[['track.chords',t.chords],['track.chordEvents',t.chordEvents],['track.chordPins',t.chordPins]];
+ const out=[];
+ for(const [source,items] of collections)for(const c of arr(items)){
+  const time=num(field(c,'timeOverride','time','seconds','start'));
+  const text=String(field(c,'chord','name','label','text')||'').trim();
+  if(time!==null&&text)out.push({time,text,source,sourceTrackId:trackIdentity(t,0),original:c});
+ }
+ // The Song Manager's rhythm-guitar pins are a global collection. Only use
+ // entries with an explicit, matching track identifier; never assign by guess.
+ const selected=String(t.id??t.trackId??'');
+ if(selected){for(const c of arr(p.rhythmGuitar?.pins)){
+  const owner=field(c,'trackId','instrumentId','gpTrackId');
+  if(owner===null||String(owner)!==selected)continue;
+  const time=timeOf(c),text=String(field(c,'chord','label','text')||'').trim();
+  if(time!==null&&text)out.push({time,text,source:'project.rhythmGuitar.pins (matched track ID)',sourceTrackId:selected,original:c});
+ }}
+ return out.sort((a,b)=>a.time-b.time);
+}
+function instrumentRole(t){
+ const name=trackType(t);
+ if(t.savedChordCollection||/rhythm|acoustic|strum|chord/.test(name))return 'rhythm';
+ if(/bass/.test(name))return 'bass';
+ if(/lead|solo/.test(name))return 'lead';
+ return 'other';
+}
+const drumKit=[
+  [[39],/\b(?:hand[ -]?)?claps?\b/i,-1.85,'👏','Hand Clap'], 
+  [[49,57],/crash/i,-1,'×','Crash'],
+  [[46],/open.*hat|hat.*open/i,-0.5,'○','Open HH'],
+  [[42,44],/hat/i,-0.5,'×','HH'],
+  [[51,53,59],/ride/i,0,'×','Ride'],
+  [[38,40],/snare/i,1,'●','Snare'],
+  [[48,50],/high.*tom|tom.*(high|1)/i,2,'●','Tom 1'],
+  [[45,47],/(low|mid).*tom|tom.*(mid|2)/i,2.5,'●','Tom 2'],
+  [[41,43],/floor.*tom|tom.*(floor|3)/i,3,'●','Tom 3'],
+  [[35,36],/kick|bass.*drum/i,4,'●','Kick']
+ ];
+function drumHit(note){
+ const raw=String(note.note||note.string||'Drum');
+ let name=raw;
+ while(/[([]/.test(name)){
+  const cleaned=name.replace(/\([^()]*\)|\[[^\[\]]*\]/g,' ');
+  if(cleaned===name)break;
+  name=cleaned;
+ }
+ name=name.replace(/\s+/g,' ').trim()||'Drum';
+ const midi=Number(note.midi);
+ const hit=drumKit.find(row=>row[0].includes(midi))||drumKit.find(row=>row[1].test(name));
+ return hit?{row:hit[2],mark:hit[3],name:hit[4]}:{row:-2.9,mark:'●',name,annotation:true};
+}
+function addDrumLabel(groups,x,name){
+ if(!groups.has(x))groups.set(x,new Set());
+ groups.get(x).add(name);
+}
+function drawDrumLabels(context,groups,top,step){
+ const points=Array.from(groups.keys()).sort((a,b)=>a-b);
+ context.save();
+ context.textAlign='center';
+ context.textBaseline='middle';
+ const fontSize=Math.min(13,step*.82);
+ context.font='bold '+fontSize+'px system-ui';
+ points.forEach((x,i)=>{
+  const room=Math.min(x-(points[i-1]??-Infinity),(points[i+1]??Infinity)-x);
+  const label=Array.from(groups.get(x)).join(' / ');
+  const width=Math.max(1,Math.min(context.measureText(label).width,room-2));
+  context.fillText(label,x,top-step*3.7,width);
+  context.beginPath();
+  context.arc(x,top-step*2.9,Math.min(3,step*.17),0,Math.PI*2);
+  context.fill();
+ });
+ context.restore();
+}
+function configureInstrumentViews(t){
+ if(t.percussion){
+  const select=$('view');
+  const mode=state.view==='drumText'?'drumText':'notes';
+  select.replaceChildren(new Option('Notes','notes'),new Option('Text','drumText'));
+  select.value=mode;state.view=mode;return;
+ }
+ const role=instrumentRole(t), notes=arr(t.notes||t.events);
+ const hasNotes=notes.length>0;
+ const hasTab=notes.some(n=>num(n.fret)!==null);
+ const hasChords=savedChordEvents(t,state.prep||{}).length>0;
+ const choices=[];
+ if(hasChords)choices.push(['chords','Chords']);
+ if(hasNotes)choices.push(['notes','Notes']);
+ if(hasTab)choices.push(['tab','Tab']);
+ if(hasChords&&(hasNotes||hasTab))choices.push(['all','All']);
+ if(!choices.length)choices.push(['notes','Notes (no data)']);
+ const preferred=role==='rhythm'?'chords':role==='bass'?'tab':role==='lead'?'notes':'notes';
+ const previous=isPadDisplay?readFlow95().view:$('view').value;
+ const chosen=isPadDisplay&&choices.some(v=>v[0]===previous)?previous:choices.some(v=>v[0]===preferred)?preferred:choices.some(v=>v[0]===previous)?previous:choices[0][0];
+ $('view').replaceChildren(...choices.map(([value,label])=>{const o=document.createElement('option');o.value=value;o.textContent=label;return o}));
+ $('view').value=chosen;state.view=chosen;
+}
+function chooseTrack(){
+ const p=state.prep||{},tracks=selectableTracks(p),id=$('instrument').value;
+ state.track=tracks.find((track,index)=>trackIdentity(track,index)===id&&linkedNotationOutput(track,p)?.id)||null;
+ const t=state.track||{};
+ configureInstrumentViews(t);
+ const raw=arr(t.notes||t.events);
+ state.events=raw.filter(n=>state.difficulty!=='basic'||n.basic!==false).map((n,i)=>({
+  ...n,time:noteTime(n,t),text:noteName(n),fret:num(n.fret),string:field(n,'string','string_name','stringName'),midi:num(n.midi)??num(n.pitch)??midiOfName(noteName(n)),
+  source:'project.gpInstrumentFlow.tracks[].'+(Array.isArray(t.notes)?'notes':'events'),
+  sourceTrackId:trackIdentity(t,tracks.indexOf(t)),sourceIndex:i,original:n
+ })).filter(n=>n.time!==null).sort((a,b)=>a.time-b.time);
+ state.instrumentChords=savedChordEvents(t,p);
+ state.instrumentChordChanges=manualChordChanges(state.instrumentChords);
+ const songChordChoice=document.querySelector('select[aria-label="Guitar chord source"]');
+ if(songChordChoice){
+  const songOption=songChordChoice.querySelector('option[value="song"]');
+  const available=!!linkedNotationOutput({savedChordCollection:true},p);
+  songOption.disabled=!available;songOption.hidden=!available;
+  if(!available && songChordChoice.value==='song')songChordChoice.value='auto';
+ }
+ state.instrumentIsBass=/\bbass\b/i.test([trackType(t),t.id,t.name].join(' '));
+ state.openStrings=t.percussion?t.strings.map(()=>null):fretboard(t,state.instrumentIsBass);
+ state.capo=state.instrumentIsBass?Number(t.capo)||0:Number(t.capo??state.pkg?.default_capo)||0;
+ state.capo=Math.max(0,Math.min(12,Math.round(state.capo)));
+ state.playStrings=state.openStrings.map(m=>m===null?null:m+state.capo);
+ for(const event of state.events){
+  if(t.percussion){event.lane=t.strings.indexOf(event.string);event.text=event.original.note;}
+  else event.lane=resolveLane(event,state.playStrings)??resolveLane(event,state.openStrings);
+ }
+ state.sourceEvents=state.events;state.sourceLinks=buildTechniques(state.events);
+ state.fingerings=new Map();applyFingering(state.key);
+ const trace=(t.savedChordCollection?'Guitar grip reads low E to high E. x = mute. '+(Number(state.pkg?.default_capo)?'Capo '+state.pkg.default_capo+'. ':''):'')+'Track: '+String(t.name||t.label||'unknown')+' | ID: '+trackIdentity(t,tracks.indexOf(t))+
+  ' | saved notes: '+state.events.length+' | saved slides: '+state.events.filter(n=>Number((n.original||n).slide??(n.original||n).slide_flags??0)!==0).length+' | saved ties: '+state.events.filter(n=>Boolean((n.original||n).tie??(n.original||n).tie_destination)).length+' | explicit track chords: '+state.instrumentChords.length+
+  ' | GP offsets: kvStartBar='+String(t.kvStartBar??0)+' beats; beatOffset='+String(t.beatOffset??0)+' beats; tabBars='+String(t.tabBars??1)+'; trackBars='+String(t.trackBars??1)+' | chord inference: OFF';
+ $('trace').textContent=trace;
+ draw();
+}
+function prepare(pkg){
+ // Release render layouts that still reference the previous song’s notes.
+ flowLayouts?.clear();
+ guitarLabelCache?.clear();
+ resetPreview();state.pkg=pkg;state.prep=prepOf(pkg);const p=state.prep;
+ const tempo=p.tempo||{};
+ state.timing=makeTiming(tempo);
+ state.chords=arr(p.rhythmGuitar?.pins||p.chords?.pins).map(c=>({time:timeOf(c),text:String(field(c,'chord','label','text')||'')})).filter(c=>c.time!==null&&c.text).sort((a,b)=>a.time-b.time);
+ state.lyrics=normalizeWords(p).sort((a,b)=>a.time-b.time);state.sections=normalizeSections(p);state.wavePeaks=null;
+ const tracks=selectableTracks(p),instrument=$('instrument');
+ const options=tracks.flatMap((track,index)=>{
+  const channel=linkedNotationOutput(track,p);
+  if(!channel?.id || !channel.name || !(arr(track.notes||track.events).length || savedChordEvents(track,p).length))return [];
+  const option=document.createElement('option');
+  option.value=trackIdentity(track,index);
+  option.dataset.channel=channel.id;
+  option.textContent=channel.name;
+  return [option];
+ });
+ instrument.disabled=!options.length;
+ if(!options.length){
+  const placeholder=document.createElement('option');
+  placeholder.value='';
+  placeholder.textContent='No channels with assigned notation';
+  options.push(placeholder);
+ }
+ instrument.replaceChildren(...options);
+ if(isPadDisplay){
+  const wanted=readFlow95().channel;
+  const index=[...$('instrument').options].findIndex(option=>option.dataset.channel===wanted&&wanted);
+  if(index>=0)$('instrument').selectedIndex=index;
+ }
+ let last=Math.max(0,...state.chords.map(x=>x.time),...state.lyrics.map(x=>x.time));
+ for(const track of tracks)for(const note of arr(track.notes||track.events)){
+  const time=noteTime(note,track);
+  if(time!==null)last=Math.max(last,time);
+ }
+ state.duration=Math.max(1,num(pkg.duration)||num(p.duration)||0,last+5);
+ const timing=state.timing;
+ state.barsData=buildBarGrid(timing,state.duration);
+ state.barSpan=barInterval();
+ const countStartBeat=timing.beatAtBar(-1);
+ state.firstBarTime=timing.beatTime(0);
+ state.countStart=timing.beatTime(countStartBeat);
+ state.preRollStart=state.barsData[0].time;
+ state.countBeats=Array.from({length:4},(_,i)=>timing.beatTime(countStartBeat*(1-i/4)));
+ state.baseBpm=Math.max(1,Math.round(num(tempo.bpm)||num(p.bpm)||121));
+ state.baseKey=scoreKey(pkg,p);state.sourceShift=Number(pkg.source_to_stems_semitones)||0;
+ state.modulations=arr(pkg.key_changes).map(c=>({time:state.barsData.find(b=>b.bar===c.bar)?.time,shift:Number(c.semitones)})).filter(c=>Number.isFinite(c.time)&&Number.isFinite(c.shift)).sort((a,b)=>a.time-b.time);
+ state.modulation=0;state.bpm=state.baseBpm;state.key=0;$('keyValue').textContent=keyName(0);$('bpmValue').textContent=state.bpm+' BPM';
+ $('position').min=String(state.preRollStart);$('position').max=String(state.duration);state.position=state.preRollStart;$('position').value=String(state.position);state.playing=false;$('toggle').textContent='▶ Play';
+ $('songTitle').textContent=String(field(pkg,'title','name')||state.catalog.find(s=>String(s.id)===$('song').value)?.title||'Saved song');
+ $('meta').textContent=tracks.length+' instruments · '+state.barsData.filter(bar=>bar.bar>0).length+' bars · '+state.lyrics.length+' lyric words · '+state.chords.length+' chords';
+ chooseTrack();updatePosition();
+}
+// Durable per-song performance settings: server-side SQLite, never browser-only.
+let saveSettingsTimer=null;
+async function restorePerformanceSettings(id,token){
+ try{
+  const r=await fetch('/api/band-leader/settings?id='+encodeURIComponent(id),{cache:'no-store',credentials:'same-origin'});
+  if(!r.ok)throw Error('HTTP '+r.status);
+  const data=await r.json();if(token!==state.loading||String($('song').value)!==String(id))return;
+  const v=data.settings;if(!v)return;
+  const bpm=Number(v.bpm),key=Number(v.key_semitones);
+  if(Number.isInteger(bpm)&&bpm>=state.baseBpm-10&&bpm<=state.baseBpm+10)state.bpm=bpm;
+  if(Number.isInteger(key)&&key>=-6&&key<=6)state.key=key;
+  $('bpmValue').textContent=state.bpm+' BPM';applyFingering(state.key);$('keyValue').textContent=keyName(state.key);draw();
+  setStatus('Restored saved performance settings: '+state.bpm+' BPM, key '+keyName(state.key)+'.');
+ }catch(e){setStatus('Performance settings not restored: '+e.message+' (server update required).')}
+}
+function savePerformanceSettings(){
+ clearTimeout(saveSettingsTimer);
+ const id=String($('song').value),bpm=state.bpm,key=state.key;
+ saveSettingsTimer=setTimeout(async()=>{
+  try{
+   const r=await fetch('/api/band-leader/settings',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({song_id:id,bpm,key_semitones:key})});
+   if(!r.ok)throw Error('HTTP '+r.status+': '+(await r.text()).slice(0,150));
+  }catch(e){setStatus('WARNING: BPM/key NOT saved: '+e.message)}
+ },250);
+}
+async function refresh(){
+ const token=++state.loading;setStatus('Loading saved song library…');
+ try{const r=await fetch('/api/song-packages',{cache:'no-store',credentials:'same-origin'});if(!r.ok)throw Error('Library HTTP '+r.status);const data=await r.json();if(token!==state.loading)return;
+ state.catalog=Array.isArray(data)?data:arr(data.songs);
+ $('song').replaceChildren(...state.catalog.map(s=>{const o=document.createElement('option');o.value=String(s.id);o.textContent=String(s.title||s.name||s.id);return o}));
+ if(!state.catalog.length){setStatus('No saved songs returned by the server.');return}
+ const inspect=async()=>{
+  const result=await fetch(nativeStatusUrl+'&attach=1',{cache:'no-store'});
+  if(!result.ok)throw Error('Could not inspect the show transport');
+  return result.json();
+ };
+ const session=await inspect();
+ if(session.ready&&session.owned){
+  const id=String(session.song_id);
+  if(!state.catalog.some(song=>String(song.id)===id))throw Error('The active song is missing from the library');
+  $('song').value=id;
+  if(!await loadSong())throw Error('Could not load the active score');
+  const live=await inspect();
+  if(!live.ready||String(live.song_id)!==id)throw Error('The active song changed during reconnect');
+  nativeMode=nativeLoaded=nativeAutoEnableAttempted=true;
+  $('nativeOutput').value=live.output;$('nativeOutput').disabled=true;
+  $('nativeToggle').textContent='Disable Native Audio';
+  nativeOrigin=live.start;nativeRendered=live.rendered;nativeConfirmedAt=performance.now();
+  state.bpm=live.bpm;state.key=live.key;applyFingering(state.key);
+  $('bpmValue').textContent=state.bpm+' BPM';$('keyValue').textContent=keyName(state.key);
+  externalRevision=live.external_revision;
+  state.position=live.position;state.playing=nativeStarted=nativePositionConfirmed=live.playing;
+  nativePlayWall=performance.now();recordNativePosition(live,nativePlayWall,nativePlayWall);
+  $('showAudioMs').value=live.transport_delay;
+  liveChannels.restore(live.mix_controls);
+  $('toggle').textContent=live.playing?'❚❚ Pause':'▶ Play';
+  updatePosition();window.rejoinedPerformance=live;
+  restoringTransport=false;
+  setStatus('Reconnected to native playback');return;
+ }
+ restoringTransport=false;
+ const alive=state.catalog.find(s=>/alive/i.test(String(s.title||s.name||'')));$('song').value=String((alive||state.catalog[0]).id);
+ await loadSong();
+ autoEnableNativeAudioWhenReady();
+ }catch(e){if(restoringTransport||token===state.loading)setStatus('Cannot load saved songs: '+e.message+'. Open this page through the Bandaoke server, not as a local file.');}
+}
+async function verifyArrangement72(){
+ const id=$('song').value;
+ const generation=state.loading,transport=nativeTransportRevision;
+ if(!id||window.songLoads)throw Error('Wait for the selected song to finish loading.');
+ const response=await fetch('/api/song-packages',{cache:'no-store',credentials:'same-origin'});
+ if(!response.ok)throw Error('Cannot check saved arrangement (HTTP '+response.status+').');
+ const catalog=await response.json();
+ const saved=(Array.isArray(catalog)?catalog:catalog.songs).find(song=>String(song.id)===id);
+ if(!saved)throw Error('The selected song is no longer in the library.');
+ if(generation!==state.loading||transport!==nativeTransportRevision||id!==$('song').value)return false;
+ if(String(state.pkg?.id)===id && saved.revision!=null && String(saved.revision)===String(state.pkg.revision))return true;
+ const position=state.position;
+ const atStart=Math.abs(position-state.preRollStart)<.0011||String(state.pkg?.id)!==id;
+ if(!await loadSong()||generation+1!==state.loading||transport+1!==nativeTransportRevision||id!==$('song').value)return false;
+ if(!atStart){
+  state.position=Math.min(state.duration,Math.max(state.preRollStart,position));
+  updatePosition();
+ }
+ return true;
+}
+async function loadSong(){
+ window.songLoads=(window.songLoads||0)+1;
+ try{return await loadSongContent()}finally{window.songLoads--}
+}
+async function loadSongContent(){
+ const id=$('song').value;if(!id)return;
+ nativeTransportRevision++;
+ const token=++state.loading;cancelPerformanceChanges();state.playing=false;resetPreview();$('toggle').textContent='▶ Play';
+ nativeStarted=false;
+ if(nativeMode&&nativeLoaded){try{await nativeCall({action:'release'})}catch(e){setStatus('Could not stop previous song: '+e.message);return}}
+ if(token!==state.loading)return;
+ nativeLoaded=false;setStatus('Loading song package…');
+ try{const r=await fetch('/api/song-packages/song?id='+encodeURIComponent(id),{cache:'no-store',credentials:'same-origin'});if(!r.ok)throw Error('Song HTTP '+r.status);const pkg=await r.json();if(token!==state.loading)return;await prepareAuditedTracks(pkg,token).catch(error=>console.warn(error));
+ if(token!==state.loading)return;
+ prepare(pkg);await restorePerformanceSettings(id,token);
+ if(token!==state.loading)return;
+ const nativeExpected = nativeMode || (!isPadDisplay && !nativeAutoEnableAttempted);
+ setStatus(nativeExpected ? 'Loading combined waveform…' : 'Rendering aligned audio and combined waveform…');
+ try{
+  if(nativeExpected){
+   await loadNativeWaveform(id, token);
+  }else if(await loadMix(state.key)&&token===state.loading){
+   setStatus('Combined waveform and preview ready');
+  }
+ }catch(e){
+  if(token===state.loading && e.name!=='AbortError' && !nativeExpected){
+   setStatus('Combined preview unavailable: '+e.message);
+  }else if(token===state.loading && e.name!=='AbortError'){
+   console.warn('Combined waveform unavailable:', e);
+  }
+ }
+ return token===state.loading;
+ }
+ catch(e){if(token===state.loading)setStatus('Song load failed: '+e.message+'. Existing data has not been overwritten.')}
+}
+const canvas=$('flow'),ctx=canvas.getContext('2d');
+function resize(){const r=canvas.getBoundingClientRect(),d=window.devicePixelRatio||1;canvas.width=Math.round(r.width*d);canvas.height=Math.round(r.height*d);ctx.setTransform(d,0,0,d,0,0);draw()}
+function barInterval(){const a=state.barsData;const gaps=[];for(let i=1;i<a.length;i++){const d=a[i].time-a[i-1].time;if(d>0)gaps.push(d)}gaps.sort((a,b)=>a-b);return gaps.length?gaps[Math.floor(gaps.length/2)]:2}
+// Render only techniques explicitly saved on a note; do not infer slides
+// or slurs from neighbouring pitches. A technique links notes on one string.
+// Song Manager serializes GP import fields as slide, tie and string.
+// Original GP importer fields are slide_flags, tie_destination, string_name.
+// Support both formats; saved project is authoritative.
+function techniqueKind(n){
+ const src=n.original||n;
+ if(Number(src.slide??src.slide_flags??0)!==0)return 'slide';
+ if(Boolean(src.tie??src.tie_destination))return 'slur';
+ return null;
+}
+// All display calculations use copies of the prepared events. Lane zero is the highest string.
+const naturalPitch={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
+function readPitch(text){
+ const m=/^([A-G])([#♯b♭]?)([+-]?\d+)?$/i.exec(String(text??'').trim().replace('−','-'));
+ if(!m)return null;
+ const value=naturalPitch[m[1].toUpperCase()]+(m[2]==='#'||m[2]==='♯'?1:m[2]?-1:0);
+ return {value,octave:m[3]===undefined?null:Number(m[3])};
+}
+function midiOfName(text){
+ const p=readPitch(text);
+ return p&&p.octave!==null?12*(p.octave+1)+p.value:null;
+}
+function fretboard(track={},bass=false){
+ const standard=bass?[43,38,33,28]:[64,59,55,50,45,40];
+ const strings=arr(track.strings||track.tuning);
+ if(!strings.length)return standard;
+ return strings.map((s,i)=>{
+  if(Number.isInteger(s)&&s>=0&&s<=127)return s;
+  if(s&&typeof s==='object')s=s.midi??s.pitch??s.name;
+  if(typeof s==='number')return s>=0&&s<=127?s:null;
+  const exact=midiOfName(s);
+  if(exact!==null)return exact;
+  const pitch=readPitch(s);
+  if(pitch&&strings.length===standard.length){
+   const near=standard[i];
+   return near+((pitch.value-near%12+18)%12)-6;
+  }
+  // Old imports sometimes store a string name without its octave.
+  const note=arr(track.notes).find(n=>n.string===s&&num(n.midi)!==null&&num(n.fret)!==null);
+  return note?Number(note.midi)-Number(note.fret):null;
+ });
+}
+function keyName(shift){
+ const raw=state.baseKey||'';
+ const m=/^([A-G][#♯b♭]?)(m|min|minor|maj|major)?$/i.exec(raw.replace(/\s+/g,''));
+ if(!m)return 'Unknown';
+ const root=readPitch(m[1]).value;
+ const delta=shift+(state.prep?.songKey?0:(state.sourceShift||0))+(state.modulation||0);
+ const minor=/^(m|min|minor)$/i.test(m[2]||'');
+ return (delta%12===0?m[1][0].toUpperCase()+m[1].slice(1):
+ shiftedPitch(root+delta,[1,3,5,8,10].includes((root+delta+120)%12)))+(minor?'m':'');
+}
+function scoreKey(pkg,p){
+ return [p.songKey,pkg.base_key,p.base_key,pkg.score?.base_key,p.score?.base_key,pkg.originalKey,p.baseKey,p.original_key,p.originalKey,p.songKey,pkg.original_key,pkg.key,p.key,p.keySignature,
+  pkg.id==='d82c4854f3244eddbedbf455e3ad0fe4'?'A':''].find(s=>typeof s==='string'&&/^[A-G][#♯b♭]?(?:\s*(?:minor|major|min|maj|m))?$/i.test(s.trim()))?.trim()||'';
+}
+function resolveLane(n,opens){
+ const src=n.original||n;
+ const pitch=num(n.midi)??midiOfName(n.text);
+ const fret=num(n.fret);
+ const matches=i=>i>=0&&i<opens.length&&opens[i]!==null&&(pitch===null||fret===null||opens[i]+fret===pitch);
+ const number=num(src.string_number??src.stringNumber)??num(n.string);
+ if(Number.isInteger(number)&&number>=1&&number<=opens.length)return number-1;
+ const named=midiOfName(n.string);
+ const pitchName=readPitch(n.string);
+ const assigned=named===null?-1:opens.indexOf(named);
+ if(assigned>=0)return assigned;
+ const candidates=opens.flatMap((value,index)=>value!==null&&pitchName&&value%12===(pitchName.value+12)%12?[index]:[]);
+ if(candidates.length===1)return candidates[0];
+ if(candidates.length>1){
+  const matching=candidates.find(matches);
+  if(matching!==undefined)return matching;
+ }
+ let lane=-1;
+ if(lane<0&&pitch!==null&&fret!==null)lane=opens.findIndex((_,i)=>matches(i));
+ return lane<0?undefined:lane;
+}
+function playableGroup(notes,board,maxFret,shift,hand,lastByLane){
+ // Search complete voicings. Each sounding string can carry only one note at an onset.
+ const held=new Map();
+ for(const [source,prior] of lastByLane){
+  if(prior.until>notes[0].time+.001&&!notes.some(n=>n.lane===source))held.set(prior.lane,prior);
+ }
+ const rows=notes.map(n=>{
+  const midi=num(n.midi)??midiOfName(n.text)??(n.lane!==undefined&&num(n.fret)!==null?board[n.lane]+Number(n.fret):null);
+  const target=midi===null?null:midi+shift;
+  const candidates=[];
+  if(target!==null)for(const octave of [0,12,-12])for(let lane=0;lane<board.length;lane++){
+   if(board[lane]===null)continue;
+   const fret=target+octave-board[lane];
+   if(fret<0||fret>maxFret||!Number.isInteger(fret))continue;
+   const prior=lastByLane.get(n.lane);
+   let cost=Math.abs(octave)*20+Math.abs(lane-(n.lane??lane))*3+Math.abs(fret-hand)*.6;
+   if(held.has(lane))cost+=24;
+   if((n.tie||prior?.slide)&&prior&&prior.lane!==lane)cost+=18;
+   candidates.push({lane,fret,octave,cost});
+  }
+  candidates.sort((a,b)=>a.cost-b.cost);
+  return {n,target,candidates};
+ });
+ const choices=[],result=[];
+ let best=Infinity;
+ function visit(i,mask,lo,hi,cost){
+  if(cost>=best)return;
+  if(i===rows.length){
+   // A barre cannot cross a sounding open string or a lower fret.
+   const shape=Array(board.length).fill(null);
+   for(const c of choices)if(c)shape[c.lane]=c.fret;
+   let fingers=0;
+   for(const fret of new Set(shape.filter(f=>f>0))){
+    let barre=false;
+    for(const f of shape){
+     if(f!==null&&f<fret)barre=false;
+     if(f===fret&&!barre){barre=true;fingers++}
+    }
+   }
+   if(fingers>4)return;
+   const bass=Math.min(...rows.map(r=>r.target??Infinity));
+   const bottom=Math.min(...choices.map((c,j)=>c?rows[j].target+c.octave:Infinity));
+   if(!choices.some((c,j)=>c&&rows[j].target===bass&&rows[j].target+c.octave===bottom))cost+=12;
+   if(cost>=best)return;
+   best=cost;Object.assign(result,choices);return;
+  }
+  for(const c of rows[i].candidates){
+   if(mask&(1<<c.lane))continue;
+   const low=c.fret?Math.min(lo,c.fret):lo,high=c.fret?Math.max(hi,c.fret):hi;
+   if(high-low>4)continue;
+   choices[i]=c;visit(i+1,mask|(1<<c.lane),low,high,cost+c.cost);
+  }
+  choices[i]=null;visit(i+1,mask,lo,hi,cost+10000);
+ }
+ visit(0,0,Infinity,0,0);
+ return rows.map(({n,target},i)=>{
+  const c=result[i];
+  return {...n,lane:c?.lane,fret:c?.fret??null,midi:target,octave:c?.octave||0,
+   text:target===null?n.text:shiftedPitch(target,keyName(shift-(state.sourceShift||0)).includes('b'))+(Math.floor(target/12)-1),
+   unavailable:!c};
+ });
+}
+function* planFingering(shift){
+ const notes=state.sourceEvents;
+ if(!shift&&!state.capo)return {events:notes,links:state.sourceLinks};
+ const board=state.playStrings,maxFret=Math.min(48,Math.max(1,Number(state.track?.fretCount??state.track?.fret_count??state.track?.frets)||24))-state.capo;
+ const events=[],mapped=new Map(),last=new Map();
+ let hand=3;
+ let sliceStart=performance.now();
+ for(let i=0;i<notes.length;){
+  if(performance.now()-sliceStart>5){yield; sliceStart=performance.now()}
+  let end=i+1;
+  while(end<notes.length&&Math.abs(notes[end].time-notes[i].time)<.0001)end++;
+  const group=notes.slice(i,end),placed=playableGroup(group,board,maxFret,shift,hand,last);
+  for(const p of placed){
+   if(p.unavailable&&placed.some(other=>!other.unavailable&&other.midi===p.midi))p.doubled=true;
+  }
+  const frets=[];
+  placed.forEach((p,j)=>{
+   mapped.set(group[j],p);events.push(p);
+   if(!p.unavailable){
+    const src=group[j],track=state.track||{},ratio=(Number(track.trackBars)||1)/(Number(track.tabBars)||1);
+    const beat=Number(src.beat)*ratio+Number(track.kvStartBar||0)+Number(track.beatOffset||0);
+    p.until=p.time+(state.timing.beatTime(beat+Number(src.duration||0)*ratio)-state.timing.beatTime(beat));
+    last.set(src.lane,p);if(p.fret)frets.push(p.fret)}
+  });
+  if(frets.length)hand=Math.min(...frets);
+  i=end;
+ }
+ const unavailable=events.filter(n=>n.unavailable&&!n.doubled);
+ const links=[];
+ for(const l of state.sourceLinks){
+  const from=mapped.get(l.from),to=mapped.get(l.to);
+  if(from.lane!==undefined&&from.lane===to.lane&&from.octave===to.octave)
+   links.push({...l,lane:from.lane,from,to});
+ }
+ return {events,links,unavailable};
+}
+function makeFingering(shift){
+ const plan=planFingering(shift);
+ let step;do{step=plan.next()}while(!step.done);
+ return step.value;
+}
+async function warmFingering(key,stillCurrent){
+ const cache=state.fingerings,shift=key+(state.sourceShift||0);
+ if(cache.has(shift))return;
+ const plan=planFingering(shift);
+ let step=plan.next();
+ while(!step.done){
+  const until=performance.now()+5;
+  while(!step.done&&performance.now()<until)step=plan.next();
+  if(step.done)break;
+  await new Promise(resolve=>setTimeout(resolve,0));
+  if(cache!==state.fingerings||!stillCurrent())return;
+  step=plan.next();
+ }
+ cache.set(shift,step.value);
+}
+function fingeringFor(key){
+ const shift=key+(state.sourceShift||0);
+ if(!state.fingerings.has(shift))state.fingerings.set(shift,makeFingering(shift));
+ return state.fingerings.get(shift);
+}
+function applyFingering(key){
+ if(state.track?.percussion){state.events=state.sourceEvents;state.techniques=[];state.unavailable=[];return;}
+ const f=fingeringFor(key);state.events=f.events;state.techniques=f.links;state.unavailable=f.unavailable||[];
+}
+// Common six-string guitar grips, listed low E through high E. The movable
+// templates are E and A shapes. Muted strings remain muted when the shape shifts.
+const openGrips={A:'x02220',Am:'x02210',Asus4:'x02230',Asus2:'x02200',A7:'x02020',
+ B7:'x21202',C:'x32010',Cmaj7:'x32000',D:'xx0232',Dm:'xx0231',D7:'xx0212',
+ Dsus2:'xx0230',Dsus4:'xx0233',E:'022100',Em:'022000',E7:'020100',Esus4:'022200',
+ F:'133211',G:'320003',G7:'320001'};
+const movableGrips={'':['022100','x02220'],m:['022000','x02210'],sus4:['022200','x02230'],
+ sus2:[null,'x02200'],'5':['022xxx','x022xx'],'7':['020100','x02020'],m7:['020000','x02010'],
+ maj7:['021100','x02120']};
+function guitarGrip(chord){
+ const m=/^([A-G][#♯b♭]?)([^/]*)$/.exec(chord);
+ if(!m)return '';
+ if(openGrips[chord])return [...openGrips[chord]].join('·');
+ const pc=readPitch(m[1]).value;
+ const choices=(movableGrips[m[2]]||[]).map((shape,i)=>{
+  if(!shape)return null;
+  const barre=(pc-[4,9][i]+12)%12;
+  return {barre,label:[...shape].map(x=>x==='x'?x:Number(x)+barre).join('·')};
+ }).filter(Boolean).sort((a,b)=>a.barre-b.barre);
+ return choices[0]?.label||'';
+}
+
+function buildTechniques(events){
+ const lanes=new Map(),links=[];
+ for(const event of events){
+  if(event.lane===undefined)continue;
+  if(!lanes.has(event.lane))lanes.set(event.lane,[]);
+  lanes.get(event.lane).push(event);
+ }
+ for(const [lane,notes] of lanes){
+  const previous=(i,match)=>{
+   for(let j=i-1;j>=0&&notes[i].time-notes[j].time<4;j--){
+    if(notes[i].time>notes[j].time&&match(notes[j]))return notes[j];
+   }
+  };
+  for(let i=0;i<notes.length;i++){
+   const n=notes[i],src=n.original||n,flags=Number(src.slide??src.slide_flags??0);
+   const prior=Boolean(src.tie??src.tie_destination)?previous(i,p=>Number(p.midi)===Number(n.midi)):null;
+   let from=n,to=null,kind='slide';
+   if(prior){from=prior;to=n;kind='tie'}
+   else if(flags&15){
+    for(let j=i+1;j<notes.length&&notes[j].time-n.time<4;j++){
+     if(notes[j].time>n.time){to=notes[j];break}
+    }
+   }else if(flags&112){
+    const before=previous(i,()=>true);
+    if(before){from=before;to=n}
+   }
+   if(to)links.push({lane,from,to,kind});
+  }
+ }
+ return links.sort((a,b)=>a.from.time-b.from.time);
+}
+function drawTechniques(links,x,left,right,laneTop,laneStep){
+ ctx.save();ctx.lineWidth=1.7;ctx.strokeStyle='#ffbd77';
+ for(const {lane,from,to,kind} of links){
+   if(from.time>right)break;
+   if(to.time<left)continue;
+   const a=x(from.time),b=x(to.time),y=laneTop+lane*laneStep;
+   if(b-a<5)continue;
+   ctx.beginPath();
+   if(kind==='tie'){
+    ctx.moveTo(a+7,y-10);ctx.quadraticCurveTo((a+b)/2,y-23,b-3,y-10);
+   }else{
+    const down=Number(to.fret)<Number(from.fret);
+    ctx.moveTo(a+7,y+(down?-7:7));ctx.lineTo(b-3,y+(down?7:-7));
+   }
+   ctx.stroke();
+ }
+ ctx.restore();
+}
+const pitchClasses={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
+const shiftedPitch=(midi,flats)=>(
+ flats?['C','Db','D','Eb','E','F','Gb','G','Ab','A','Bb','B']:
+       ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B']
+)[((midi%12)+12)%12];
+function transposedChord(label,key){
+ if(!key)return label;
+ return label.replace(/(^|\/)([A-G])([#♯b♭]?)/g,(_,prefix,root,accidental)=>{
+  const adjust=['#','♯'].includes(accidental)?1:['b','♭'].includes(accidental)?-1:0;
+  return prefix+shiftedPitch(pitchClasses[root]+adjust+key,['b','♭'].includes(accidental)||keyName(state.key).includes('b')||key<0);
+ });
+}
+// Lay out in song coordinates. The playhead only translates the finished layout.
+var flowLayouts;
+function flowLayout(slot,events,scale,style,getLabel,stack){
+ flowLayouts??=new Map();
+ const signature=[scale,ctx.font,style].join('|');
+ const prior=flowLayouts.get(slot);
+ if(prior&&prior.events===events&&prior.signature===signature)return prior.items;
+ const items=[],ends=[];
+ for(const event of events){
+  const label=getLabel(event);
+  if(!label||!Number.isFinite(event.time))continue;
+  const px=event.time*scale,width=ctx.measureText(label).width;
+  let lane=ends.findIndex(end=>px>=end);
+  if(lane<0){
+   if(!stack&&ends.length)continue;
+   lane=ends.length;
+  }
+  ends[lane]=px+width+(stack?8:5);
+  const rightEdge=Math.max(px+width,items.at(-1)?.rightEdge??-Infinity);
+  items.push({event,label,px,width,lane,rightEdge});
+ }
+ flowLayouts.set(slot,{events,signature,items});
+ return items;
+}
+function firstFlowIndex(items, boundary, field){
+ let lo=0,hi=items.length;
+ while(lo<hi){
+  const mid=(lo+hi)>>>1;
+  if(items[mid][field]<boundary)lo=mid+1;
+  else hi=mid;
+ }
+ return lo;
+}
+function visibleFlow(items,origin,width,paint){
+ // The older guitar-label cache has no right-edge index.
+ const start=items[0]?.rightEdge===undefined?0:firstFlowIndex(items,origin,'rightEdge');
+ for(let index=start;index<items.length;index++){
+  const item=items[index],xx=item.px-origin;
+  if(xx>width)break;
+  if(xx+item.width>0)paint(item,xx);
+ }
+}
+
+var guitarLabelCache;
+// Collapse only the generated voicings attached to manually entered chords.
+let manualStrumCache=null;
+function manualStrumDisplay(events,chords){
+ if(manualStrumCache?.events===events&&manualStrumCache.chords===chords)return manualStrumCache.display;
+ const byId=new Map();
+ for(const chord of chords||[]){
+  const id=chord.original?.gpChordGroup;
+  if(id)byId.set(id,chord.text);
+ }
+ const hits=new Map();
+ for(const note of events){
+  const id=note.gpChordTone??note.original?.gpChordTone;
+  if(!byId.has(id)||note.unavailable||!Number.isInteger(note.lane)||note.fret==null)continue;
+  if(!hits.has(id))hits.set(id,{text:byId.get(id),time:note.time,notes:[]});
+  hits.get(id).notes.push(note);
+ }
+ const display=new Map();
+ let previous='';
+ for(const hit of [...hits.values()].sort((a,b)=>a.time-b.time)){
+  const notes=hit.notes.sort((a,b)=>a.lane-b.lane);
+  const signature=hit.text+'|'+notes.map(n=>n.lane+':'+n.fret+':'+(n.octave||0)).join(',');
+  if(signature===previous){
+   const middle=notes[Math.floor((notes.length-1)/2)];
+   for(const n of notes)display.set(n,n===middle?'/':'');
+  }else{
+   for(const n of notes)display.set(n,String(n.fret));
+  }
+  previous=signature;
+ }
+ manualStrumCache={events,chords,display};
+ return display;
+}
+function manualChordChanges(chords){
+ let previous='';
+ return chords.filter(chord=>{
+  const keep=!chord.original?.gpChordGroup||chord.text!==previous;
+  previous=chord.text;
+  return keep;
+ });
+}
+
+function guitarLabels(mode,events,board,scale){
+ guitarLabelCache??=new Map();
+ const prior=guitarLabelCache.get(mode);
+ if(prior&&prior.events===events&&prior.board===board&&prior.scale===scale&&prior.font===ctx.font)return prior.items;
+ const items=[],lastOnString=[],used=new Set();
+ let onset=null;
+ for(const n of events){
+  if(!Number.isFinite(n.time)||n.unavailable)continue;
+  if(onset!==n.time){used.clear();onset=n.time}
+  let lane=n.lane;
+  if(lane===undefined&&mode==='notes'&&n.midi!=null){
+   const options=board.map((base,i)=>({i,fret:base==null?-1:n.midi-base})).filter(p=>p.fret>=0&&p.fret<=24&&!used.has(p.i));
+   options.sort((a,b)=>a.fret-b.fret);
+   lane=options[0]?.i;
+  }
+  if(!Number.isInteger(lane)||lane<0||lane>=board.length)continue;
+  used.add(lane);
+  const raw=mode==='tab'?n.fret:n.text;
+  if(raw==null||raw==='')continue;
+  const label=String(raw)+(n.octave>0?'↑8':n.octave<0?'↓8':'');
+  const px=n.time*scale,width=ctx.measureText(label).width;
+  const prev=lastOnString[lane];
+  // Two entries at the same onset and string occupy one physical position.
+  if(prev&&prev.px===px)continue;
+  if(prev)prev.width=Math.min(prev.width,Math.max(1,px-prev.px-2));
+  const item={px,width,label,lane};
+  items.push(item);lastOnString[lane]=item;
+ }
+ guitarLabelCache.set(mode,{events,board,scale,font:ctx.font,items});
+ return items;
+}
+function paintGuitarLabels(mode,scale,w,laneTop,laneStep,font){
+ const items=guitarLabels(mode,state.events,state.playStrings,scale);
+ const origin=(flowPaintPosition)*scale-w*.30;
+ visibleFlow(items,origin,w,(item,xx)=>{
+  const yy=laneTop+item.lane*laneStep;
+  const half=mode==='tab'?11:font*.6;
+  ctx.fillStyle='#0b1527';ctx.fillRect(xx-1,yy-half,item.width+2,half*2);
+  ctx.fillStyle='#a5f4d9';ctx.fillText(item.label,xx,yy,item.width);
+ });
+}
+function followFlowClock(){
+ let previous=null;
+ return function(target,playing,rate,revision,now=performance.now()){
+  let position=target;
+  if(playing && previous && previous.revision===revision && rate>0){
+   const elapsed=(now-previous.now)/1000;
+   if(elapsed===0)return previous.position;
+   if(elapsed>0 && elapsed<.25){
+    const predicted=previous.position+elapsed*rate;
+    const error=target-predicted;
+    if(Math.abs(error)<.45*rate){
+     const correction=Math.max(-.25*rate,Math.min(.25*rate,error*2));
+     position=Math.max(previous.position,predicted+correction*elapsed);
+    }
+   }
+  }
+  previous=playing ? {now,position,revision} : null;
+  return position;
+ };
+}
+const followLeaderClock=followFlowClock();
+let flowPaintPosition=0;
+function draw(now=performance.now()){
+ const target=window.leaderFlowPosition?.()??state.position;
+ flowPaintPosition=isPadDisplay ? target : Math.max(state.preRollStart,Math.min(state.duration,
+  followLeaderClock(target,audibleFlowPlaying(),state.bpm/state.baseBpm,nativeTransportRevision,now)));
+ traceFrame(now);
+ drawFlow();
+ const x=canvas.clientWidth*.30;
+ ctx.save();ctx.fillStyle='white';ctx.shadowColor='white';ctx.shadowBlur=6;
+ ctx.fillRect(x-1.5,0,3,canvas.clientHeight);ctx.restore();
+ window.copyWiredFlow?.();
+}
+function drawFlow(){
+ const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;ctx.clearRect(0,0,w,h);
+ ctx.fillStyle='#0b1527';ctx.fillRect(0,0,w,h);
+ const span=Math.max(.5,(state.barSpan||2)*state.bars),scale=w/span;
+ const visualPos=flowPaintPosition;
+ if(!isPadDisplay){
+  const frame={song:String(state.pkg?.id??''),position:visualPos,playing:audibleFlowPlaying(),at:Date.now()};
+  const previousFrame=window.renderedLeaderFlow;
+  if(frame.playing && (!previousFrame?.playing || previousFrame.song!==frame.song))window.bandaokeStartAt=frame.at;
+  window.renderedLeaderFlow=frame;
+  if(frame.playing!==previousFrame?.playing)window.dispatchEvent(new Event('bandaoke-flow-transition'));
+  try{parent.bandaokeLeaderFrame=frame}catch{}
+ }
+ const x=t=>w*.30+(t-visualPos)*scale;
+ const visualLeft=flowPaintPosition;
+ const left=visualLeft-w*.30/scale,right=visualLeft+w*.70/scale;
+ ctx.textBaseline='top';ctx.font='bold 12px system-ui';
+ for(const bar of state.barsData){
+  if(bar.time>right)break;
+  const barX=x(bar.time);
+  if(bar.time>=left){
+   ctx.strokeStyle='#62718b';ctx.lineWidth=1;ctx.beginPath();
+   ctx.moveTo(barX,22);ctx.lineTo(barX,h-14);ctx.stroke();
+  }
+  const labelX=barX+5;
+  if(labelX+ctx.measureText(bar.label).width>0){
+   ctx.fillStyle='#c1cee4';ctx.fillText(bar.label,labelX,5);
+  }
+  for(const time of bar.beats){
+   if(time<left||time>right)continue;
+   const xx=x(time);ctx.strokeStyle='#25334b';ctx.beginPath();
+   ctx.moveTo(xx,25);ctx.lineTo(xx,h-16);ctx.stroke();
+  }
+ }
+ const count=countInBeat(flowPaintPosition)+1;
+ if(count>0){
+  ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='900 '+Math.round(Math.min(h*.42,110))+'px system-ui';ctx.fillStyle='#ff9adf';ctx.fillText(String(count),w*.5,h*.52);ctx.restore();
+ }
+ if(state.wavePeaks){
+  const peaks=state.wavePeaks,cy=h*.91,amp=h*.045;
+  ctx.strokeStyle='#68b7d4';ctx.lineWidth=1;ctx.globalAlpha=.65;
+  const origin=previewOrigin(),bucket=state.waveBucket;
+  const first=Math.max(0,Math.floor((left-origin)/bucket));
+  const last=Math.min(peaks.length,Math.ceil((right-origin)/bucket));
+  ctx.beginPath();
+  for(let i=first;i<last;i++){
+   const px=x(origin+i*bucket),a=peaks[i]*amp;
+   ctx.moveTo(px,cy-a);ctx.lineTo(px,cy+a);
+  }
+  ctx.stroke();
+  ctx.globalAlpha=1;
+ }
+ // Instrument-specific musical display; lyrics are always visible below.
+ const mainFont=Math.round(16*state.font),mode=state.view;
+ // Shared string geometry for Notes and Tab: switching views never moves the strings.
+ const stringLabels=state.track?.percussion?state.track.strings:(state.openStrings||[]).map(m=>m===null?'?':shiftedPitch(m,false));
+ const stringTop=h*.25,stringStep=Math.min(26,h*.35/Math.max(1,stringLabels.length-1));
+ const chordEvents=state.instrumentChords||[];
+ ctx.textBaseline='middle';
+ if(['combined','chords','all'].includes(mode)){
+  ctx.font='bold '+mainFont+'px system-ui';ctx.fillStyle='#ffb3dd';
+  const capo=state.capo||0,shift=state.key+(state.sourceShift||0)-capo;
+  const chordRows=flowLayout('saved',state.instrumentChordChanges||chordEvents,scale,shift+'|'+keyName(state.key),c=>transposedChord(c.text,shift),false);
+  const origin=(flowPaintPosition)*scale-w*.30;
+  visibleFlow(chordRows,origin,w,(item,xx)=>ctx.fillText(item.label,xx,h*.20));
+  if(mode==='chords'&&state.openStrings.join(',')==='64,59,55,50,45,40'){
+   ctx.save();ctx.font='bold 13px system-ui';
+   const shapes=flowLayout('grips',state.instrumentChordChanges||chordEvents,scale,shift+'|'+keyName(state.key)+'|'+mainFont,(c)=>{
+    const label=transposedChord(c.text,shift);
+    return guitarGrip(label);
+   },false);
+   const accepted=new Set(chordRows.map(item=>item.event));
+   visibleFlow(shapes,origin,w,(item,xx)=>{if(accepted.has(item.event))ctx.fillText(item.label,xx,h*.20+mainFont*.7)});
+   ctx.restore();
+  }
+ }
+ if(!state.track?.percussion&&(mode==='tab'||mode==='notes'||mode==='all')&&state.unavailable?.length){
+  ctx.fillStyle='#ffd194';ctx.font='12px system-ui';
+  for(const n of state.unavailable)if(n.time>=left&&n.time<=right)ctx.fillText(n.text+' (no grip)',x(n.time),h*.56);
+ }
+ if(state.track?.percussion){
+  const step=Math.min(27,h*.072),top=Math.max(h*.32,step*4.5);
+  ctx.save();ctx.strokeStyle='#65758e';ctx.fillStyle='#b6f3e1';
+  for(let i=0;i<5;i++){const y=top+i*step;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke()}
+  ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold '+Math.max(9,Math.min(step*.8,mainFont*.65))+'px system-ui';
+  const labels=new Map();
+  const hits=state.sourceEvents||[];
+  for(let i=firstFlowIndex(hits,left,'time');i<hits.length&&hits[i].time<=right;i++){
+   const hit=drumHit(hits[i].original||hits[i]);
+   const xx=x(hits[i].time);
+   if(hit.annotation)addDrumLabel(labels,xx,hit.name);
+   else ctx.fillText(mode==='drumText'&&hit.mark!=='👏'?hit.name:hit.mark,xx,top+step*hit.row);
+  }
+  drawDrumLabels(ctx,labels,top,step);
+  ctx.restore();
+ }else if(mode==='tab'||mode==='notes'||mode==='all'){
+  const tab=mode==='tab', laneCount=stringLabels.length;
+  ctx.font='12px system-ui';
+  for(let lane=0;lane<laneCount;lane++){
+   const y=stringTop+lane*stringStep;
+   ctx.strokeStyle='#526782';ctx.beginPath();ctx.moveTo(27,y);ctx.lineTo(w-5,y);ctx.stroke();
+   ctx.fillStyle='#b7cce2';ctx.fillText(stringLabels[lane],8,y);
+  }
+  drawTechniques(state.techniques||[],x,left,right,stringTop,stringStep);
+  const font=Math.min(Math.max(12,Math.round(mainFont*.55)),Math.max(12,stringStep-2));
+  ctx.font='bold '+font+'px system-ui';
+  const lanes=Array.from({length:laneCount},()=>[]);
+  const strumDisplay=manualStrumDisplay(state.events,chordEvents);
+  const firstNote=firstFlowIndex(state.events,left,'time');
+  for(let index=firstNote;index<state.events.length;index++){
+   const note=state.events[index];
+   if(note.time>right)break;
+   if(note.unavailable)continue;
+   let lane=note.lane;
+   if(lane===undefined&&!tab&&num(note.midi)!==null){
+    const options=state.playStrings.map((pitch,index)=>({index,fret:pitch===null?NaN:note.midi-pitch}));
+    lane=options.filter(option=>option.fret>=0&&option.fret<=24).sort((a,b)=>a.fret-b.fret)[0]?.index;
+   }
+   if(lane===undefined||!lanes[lane])continue;
+   const value=strumDisplay.get(note)??(tab?(note.fret===null?'':String(note.fret)):note.text);
+   if(value)lanes[lane].push({x:x(note.time),label:value+(value==='/'?'':note.octave>0?'↑8':note.octave<0?'↓8':'')});
+  }
+  for(const [lane,notes] of lanes.entries()){
+   const y=stringTop+lane*stringStep;
+   for(const [index,note] of notes.entries()){
+    const width=Math.min(ctx.measureText(note.label).width,(notes[index+1]?.x??Infinity)-note.x-2);
+    ctx.fillStyle='#a5f4d9';
+    if(width<4){ctx.fillRect(note.x,y-4,2,8);continue}
+    ctx.fillStyle='#0b1527';ctx.fillRect(note.x-1,y-font*.48,width+2,font*.96);
+    ctx.fillStyle='#a5f4d9';ctx.fillText(note.label,note.x,y,width);
+   }
+  }
+ }
+ // Lyrics use stable lanes computed from the ENTIRE song, not just visible words.
+ // Keep each word in its lane until its full rendered width has scrolled away.
+ // Clipping at the canvas edge provides smooth roll-off without lane jumping.
+ const lyricFont=Math.max(12,Math.round(mainFont*.62));
+ ctx.font='600 '+lyricFont+'px system-ui';
+ const startY=h*.69,step=lyricFont+4;
+ const origin=(flowPaintPosition)*scale-w*.30;
+ const words=flowLayout('lyrics',state.lyrics,scale,'',word=>String(word.text||''),true);
+ ctx.save();
+ ctx.beginPath();ctx.rect(0,startY-lyricFont,w,Math.max(0,h*.88-startY+lyricFont));ctx.clip();
+ ctx.fillStyle='#f2f4ff';
+ visibleFlow(words,origin,w,(word,xx)=>{
+  const yy=startY+word.lane*step;
+  if(yy+lyricFont/2<=h*.87)ctx.fillText(word.label,xx,yy);
+ });
+ ctx.restore();
+ ctx.fillStyle='#7c91b5';ctx.font='11px system-ui';ctx.fillText((state.track?.name||'No track')+(state.capo?' · Capo '+state.capo:'')+(mode==='tab'&&state.key?' · ↑8 / ↓8 = play one octave higher / lower':''),10,h-12);
+}
+let lastProgress='';
+let sectionStripSignature='';
+function updateSectionStrip(){
+ const bar=$('songSectionStrip');
+ if(!bar)return;
+ const duration=Math.max(.001,Number(state.duration)||1);
+ const origin=Number(state.preRollStart)||0;
+ const rows=(Array.isArray(state.sections)?state.sections:[])
+  .map(s=>({time:Number(s.time),name:String(s.name||'')}))
+  .filter(s=>Number.isFinite(s.time))
+  .sort((a,b)=>a.time-b.time);
+ const signature=JSON.stringify([duration,origin,rows]);
+ const layer=bar.firstElementChild;
+ if(layer&&signature!==sectionStripSignature){
+  layer.replaceChildren();
+  rows.forEach((item,i)=>{
+   const next=rows[i+1]?.time??duration;
+   const left=Math.max(0,Math.min(100,(item.time-origin)/(duration-origin)*100));
+   const right=Math.max(left,Math.min(100,(next-origin)/(duration-origin)*100));
+   if(right<=left)return;
+   const span=document.createElement('span');
+   span.textContent=item.name;span.title=item.name;
+   span.style.left=left+'%';span.style.width=(right-left)+'%';
+   layer.append(span);
+  });
+  sectionStripSignature=signature;
+ }
+ const fill=bar.querySelector('b');
+ if(fill){
+  const elapsed=Math.max(0,Math.min(1,(Number(state.position)-origin)/Math.max(.001,duration-origin)));
+  fill.style.width=(elapsed*100)+'%';
+ }
+}
+function updatePosition(now){
+ const mod=state.modulations?.filter(c=>c.time<=state.position).at(-1)?.shift||0;
+ if(mod!==state.modulation){state.modulation=mod;$('keyValue').textContent=keyName(state.key)}
+ const slider=$('position'),time=$('time'),duration=$('duration');
+ const label=fmt(Math.max(0,state.position-state.preRollStart));
+ const end='/ '+fmt(state.duration-state.preRollStart);
+ if(time.textContent!==label){time.textContent=label;slider.value=String(state.position)}
+ else if(!state.playing)slider.value=String(state.position);
+ const progress=100*Math.max(0,Math.min(1,(Number(slider.value)-Number(slider.min))/(Number(slider.max)-Number(slider.min)||1)))+'%';
+ if(progress!==lastProgress){
+  slider.style.setProperty('--elapsed',progress);
+  lastProgress=progress;
+ }
+ if(duration.textContent!==end)duration.textContent=end;
+ draw(now);updateSectionStrip();
+}
+function syncAudio(){if(nativeMode)return;if(state.playing)startStems();else stopStems()}
+let countNodes=[];
+function cancelCount(){for(const osc of countNodes){try{osc.stop()}catch{}}countNodes=[];}
+function backingCountBeats(){
+ if(!state.timing || mixInfo?.has_click || liveChannels.hasClickStem())return [];
+ const timing=state.timing,beats=[];
+ for(const bar of [-2,-1]){
+  const first=timing.beatAtBar(bar),end=bar===-2?timing.beatAtBar(-1):0;
+  for(let i=0;i<4;i++)beats.push(timing.beatTime(first+(end-first)*i/4));
+ }
+ return beats;
+}
+function scheduleCount(position,now,rate){
+ cancelCount();
+ if(!liveChannels.countEnabled())return;
+ backingCountBeats().forEach((beat,i)=>{
+  if(beat<position-.001)return;
+  const when=now+Math.max(0,(beat-position)/rate),osc=mixCtx.createOscillator(),gain=mixCtx.createGain();
+  osc.frequency.value=i%4===0?1320:880;
+  gain.gain.setValueAtTime(.0001,when);gain.gain.exponentialRampToValueAtTime(i%4===0?.25:.18,when+.003);
+  gain.gain.exponentialRampToValueAtTime(.0001,when+.075);
+  osc.connect(gain).connect(window.leaderAudioOut?.(mixCtx)??mixCtx.destination);
+  osc.onended=()=>{osc.disconnect();gain.disconnect()};osc.start(when);osc.stop(when+.08);countNodes.push(osc);
+ });
+}
+
+function tick(ts=performance.now()){
+ if(state.playing){
+  if(nativeMode&&state.last&&state.position<nativeOrigin)
+   state.position=Math.min(nativeOrigin,state.position+(ts-state.last)/1000*state.bpm/state.baseBpm);
+  if(nativeMode&&audibleFlowPlaying()&&nativeDisplaySample?.revision===nativeTransportRevision){
+   const sample=nativeDisplaySample;
+   const rate=Number.isFinite(sample.rate)?sample.rate:state.bpm/state.baseBpm;
+   const age=Math.max(0,(ts-sample.time)/1000);
+   const sincePlay=Math.max(0,(ts-nativePlayWall)/1000);
+   const remaining=0; // The confirmed sample already includes output delay.
+   const target=Math.min(state.duration,sample.position+Math.max(0,Math.min(.75,age)-remaining)*rate);
+   const elapsed=state.last?Math.max(0,(ts-state.last)/1000):0;
+   const error=target-state.position;
+   if(Math.abs(error)>.35||elapsed>.25){
+    state.position=target;
+   }else if(age>remaining){
+    // Correct small clock differences by changing scroll speed slightly.
+    const speed=rate+Math.max(-rate*.25,Math.min(rate*.25,(error-rate*elapsed)*5));
+    state.position=Math.min(state.duration,state.position+elapsed*speed);
+   }
+  }
+  if(!nativeMode&&previewSource)state.position=Math.max(state.position,previewPosition(ts));
+  if(nativeMode&&state.position>=nativeOrigin&&nativeLoaded&&!nativeStarted&&!nativeStarting&&!transportPending){
+   nativeStarting=true;
+   startNative().catch(()=>{}).finally(()=>{nativeStarting=false});
+  }
+  updatePosition(ts);
+ }
+ state.last=ts;window.scheduleBandFrame(tick);
+}
+$('song').onchange=loadSong;$('instrument').onchange=()=>{
+ const channel=$('instrument').selectedOptions[0]?.dataset.channel;
+ if(isPadDisplay&&channel)saveFlow95('channel',channel);
+ chooseTrack();
+};
+$('view').onchange=e=>{state.view=e.target.value;if(isPadDisplay)saveFlow95('view',state.view);draw()};
+$('difficulty').onchange=e=>{state.difficulty=e.target.value;chooseTrack()};
+$('bars').onchange=e=>{state.bars=Number(e.target.value);draw()};
+function changeFont(delta){state.font=Math.min(5,Math.max(2,Math.round((state.font+delta)*100)/100));$('fontValue').textContent=Math.round(state.font*100)+'%';draw()}
+$('bigger').onclick=()=>changeFont(.15);$('smaller').onclick=()=>changeFont(-.15);
+function cancelPerformanceChanges(){
+ settingsRevision++;
+ requestedSettings=null;
+ clearTimeout(settingsTimer);settingsTimer=null;
+}
+function changePerformance(field,amount){
+ if(isPadDisplay)return;
+ 
+ if(!state.pkg){
+  setStatus('Load a saved song with audio before changing key or tempo');return;
+ }
+ const bounds=field==='key'?[-6,6]:[Math.max(1,state.baseBpm-10),state.baseBpm+10];
+ const current=requestedSettings||{bpm:state.bpm,key:state.key};
+ const value=Math.max(bounds[0],Math.min(bounds[1],current[field]+amount));
+ if(value===current[field])return;
+ requestedSettings={...current,[field]:value};
+ settingsRevision++;
+ setStatus('Requested '+requestedSettings.bpm+' BPM · Key '+keyName(requestedSettings.key));
+ schedulePerformanceChanges();
+}
+function schedulePerformanceChanges(){
+ clearTimeout(settingsTimer);
+ settingsTimer=setTimeout(()=>{settingsTimer=null;applyPerformanceChanges()},45);
+}
+async function applyPerformanceChanges(){
+ if(settingsBusy||!requestedSettings)return;
+ if(nativeEnablePending||transportPending||liveChannels.busy){schedulePerformanceChanges();return}
+ const next=requestedSettings,version=settingsRevision;
+ const token=state.loading,wasNative=nativeMode;
+ const current=()=>token===state.loading&&wasNative===nativeMode;
+ if(next.bpm===state.bpm&&next.key===state.key){
+  requestedSettings=null;setStatus(state.bpm+' BPM · Key '+keyName(state.key));return;
+ }
+ settingsBusy=true;
+ try{
+  let mix=null;
+  if(!wasNative&&state.playing){
+   setStatus('Preparing '+next.bpm+' BPM · Key '+keyName(next.key));
+   mix=await prepareMix(next.key,next.bpm);
+   if(!mix||version!==settingsRevision||!current())return;
+  }
+  await warmFingering(next.key,()=>current()&&version===settingsRevision);
+  if(!current()||version!==settingsRevision)return;
+  const commit=()=>{
+   if(!current())return;
+   state.bpm=next.bpm;state.key=next.key;
+   if(wasNative&&nativeRendered&&!state.playing)previewKey=null;
+   $('bpmValue').textContent=state.bpm+' BPM';applyFingering(state.key);$('keyValue').textContent=keyName(state.key);
+   if(requestedSettings===next){
+    requestedSettings=null;setStatus(state.bpm+' BPM · Key '+keyName(state.key));
+   }
+   savePerformanceSettings();
+  };
+  if(wasNative&&nativeLoaded){
+   const result=await nativeSettings(next.bpm,next.key);
+   if(!current())return;
+   if(result?.bpm!==next.bpm||result.key!==next.key)
+    throw Error('Native engine did not acknowledge the requested settings');
+  }
+  if(mix){
+   await new Promise(resolve=>setPreview(mix.buffer,next.key,mix.rate,mix.wave,()=>{commit();resolve()}));
+  }else{
+   commit();
+   draw();
+  }
+ }catch(error){
+  if(current()&&requestedSettings===next){
+   requestedSettings=null;
+   setStatus('Change failed. Current mix retained. '+error.message);
+  }
+ }finally{
+  settingsBusy=false;
+  if(requestedSettings&&settingsTimer===null)schedulePerformanceChanges();
+ }
+}
+$('keyDown').onclick=()=>changePerformance('key',-1);$('keyUp').onclick=()=>changePerformance('key',1);
+$('bpmDown').onclick=()=>changePerformance('bpm',-1);$('bpmUp').onclick=()=>changePerformance('bpm',1);
+
+// Seek only once after a drag. Repeated seek/play calls during input events
+// interrupt decoding and can overwrite the requested transport position.
+let scrubActive=false,scrubWasPlaying=false,scrubCommitting=false,scrubPause=null;
+function beginScrub(){
+ if(scrubActive||scrubCommitting)return;
+ nativeTransportRevision++;
+ scrubActive=true;scrubWasPlaying=state.playing;
+ state.playing=false;state.last=0;state.lastClickBeat=-1;
+ stopStems();$('toggle').textContent='▶ Play';
+ if(nativeMode&&nativeLoaded&&nativeStarted){
+  nativeStarted=false;
+  scrubPause=nativeAction({action:'pause'}).catch(()=>null);
+ }
+}
+$('position').addEventListener('pointerdown',beginScrub);
+$('position').oninput=e=>{
+ if(!scrubActive)beginScrub();
+ if(!scrubActive)return;
+ state.position=Number(e.target.value);state.lastClickBeat=-1;
+ updatePosition();
+};
+async function finishScrub(position){
+ if(!scrubActive)return;
+ state.position=position;state.lastClickBeat=-1;
+ const revision=nativeTransportRevision;
+ const resume=scrubWasPlaying;scrubActive=false;scrubWasPlaying=false;
+ if(nativeMode){
+  scrubCommitting=true;
+  try{
+   if(nativeLoaded){
+    if(scrubPause&&!await scrubPause)return;
+    if(revision!==nativeTransportRevision)return;
+    await nativeAction({action:'seek',position:state.position});
+    if(revision!==nativeTransportRevision)return;
+    if(resume&&state.position>=nativeOrigin){await startNative()}
+   }
+   else nativeStarted=false;
+  }catch(e){updatePosition();return}
+  finally{scrubPause=null;scrubCommitting=false}
+ }
+ state.playing=resume;state.last=0;
+ $('toggle').textContent=resume?'❚❚ Pause':'▶ Play';
+ if(resume&&!nativeMode)startStems();
+ updatePosition();
+}
+$('position').onchange=e=>finishScrub(Number(e.target.value));
+$('position').addEventListener('pointerup',()=>{
+ requestAnimationFrame(()=>{if(scrubActive)finishScrub(Number($('position').value))});
+});
+$('position').addEventListener('pointercancel',()=>{
+ if(scrubActive)finishScrub(state.position);
+});
+$('toggle').onclick=async(event, requirePrepared=false)=>{
+ if(scrubActive||scrubCommitting||transportPending||(!state.playing&&(settingsBusy||requestedSettings)))return;
+ transportPending=true;
+ try{
+ if(!state.playing){
+  if(!nativeMode)audioCtx().resume().catch(()=>{});
+  try{if(!requirePrepared&&!await verifyArrangement72())return}
+  catch(error){setStatus('Playback held: '+error.message);return}
+ }
+ const revision=nativeTransportRevision;
+ if(!state.playing)beginStartTrace();
+ const next=!state.playing;state.last=0;state.lastClickBeat=-1;
+ if(!nativeMode&&next)audioCtx().resume().catch(()=>{});
+ if(!nativeMode&&next&&(!previewBuffer||(mixInfo&&(previewKey!==state.key||previewRate!==previewTempo())))){
+  if(settingsBusy)return;
+  if(requirePrepared){window.invalidateStagePreparation?.();return}
+  const button=$('toggle');button.disabled=true;
+  try{if(!await loadMix(state.key))return}
+  catch(e){if(e.name!=='AbortError')setStatus('Preview unavailable: '+e.message);return}
+  finally{button.disabled=false}
+ }
+ if(nativeMode){
+  if(!next){
+   $('toggle').textContent='Pausing…';
+   cancelCount();
+   try{
+    const status=await nativeCall({action:'pause'});
+    if(nativeTransportRevision!==revision)return;
+    nativeTransportRevision++;nativeStarted=false;cancelCount();window.clearLeaderAudio?.();state.playing=false;
+    if(state.position>=nativeOrigin)state.position=status.position;
+    $('toggle').textContent='▶ Play';
+    updatePosition();
+   }catch(e){
+    nativeTransportRevision++;nativeStarted=false;cancelCount();window.clearLeaderAudio?.();state.playing=false;nativeLoaded=false;
+    fetch('/api/band-leader/native',{method:'POST',keepalive:true,
+     body:JSON.stringify({action:'release',owner:nativeOwner})}).catch(()=>{});
+    $('toggle').textContent='▶ Play';
+    setStatus('Native pause failed. Audio session released. '+e.message);
+   }
+   return;
+  }
+  try{
+   if(nativeLoaded&&!requirePrepared)await pollNative();
+   if(requirePrepared&&!nativeStageReady())return;
+   if(!nativeLoaded)await nativeLoad();
+   if(revision!==nativeTransportRevision){
+    await nativeCall({action:'release'});nativeLoaded=false;return;
+   }
+   state.playing=true;
+   if(state.position>=nativeOrigin){
+    nativeStarting=true;
+    try{await startNative()}finally{nativeStarting=false}
+   }
+  }catch(e){state.playing=false;return}
+ }else{
+  if(!next)capturePreviewPosition();
+  state.playing=next;syncAudio();updatePosition();
+ }
+ if(revision!==nativeTransportRevision)return;
+ state.playing=next;$('toggle').textContent=next?'❚❚ Pause':'▶ Play';
+ }finally{transportPending=false}
+};
+$('reset').onclick=async()=>{
+ const wasNative=nativeMode;
+ scrubActive=scrubWasPlaying=false;
+ nativeTransportRevision++;
+ nativeStarting=nativeStarted=state.playing=false;
+ cancelPerformanceChanges();
+ stopStems();
+ $('toggle').textContent='▶ Play';
+ state.position=state.preRollStart;state.lastClickBeat=-1;updatePosition();
+ if(wasNative){
+  nativeLoaded=false;
+  try{await nativeCall({action:'release'})}
+  catch(error){setStatus('Native Stop request failed: '+error.message)}
+ }
+};
+// Bandaoke V61 native audio default startup
+function autoEnableNativeAudioWhenReady(){
+ if(isPadDisplay||nativeMode||nativeAutoEnableAttempted){
+  nativeAutoEnableAttempted=true;
+  if(nativeAutoEnableTimer!==null){clearInterval(nativeAutoEnableTimer);nativeAutoEnableTimer=null;}
+  return;
+ }
+ if(restoringTransport||!state.pkg||window.songLoads||nativeEnablePending||(typeof settingsBusy!=='undefined'&&settingsBusy))return;
+ nativeAutoEnableAttempted=true;
+ if(nativeAutoEnableTimer!==null){clearInterval(nativeAutoEnableTimer);nativeAutoEnableTimer=null;}
+ void setNativeAudio(true);
+}
+async function setNativeAudio(enabled){
+ if(nativeEnablePending||(typeof settingsBusy!=='undefined'&&settingsBusy))return;
+ if(state.playing&&enabled){
+  const introButton=[...document.querySelectorAll('button')].find(button=>/\bpause intro\b/i.test(button.textContent||''));
+  if(introButton)introButton.click();
+ }
+ if(state.playing){
+  const songToggle=$('toggle');
+  const songIsActive=songToggle&&/\b(pause|stop)\b/i.test(songToggle.textContent||'');
+  const introButton=[...document.querySelectorAll('button')].find(button=>/\bpause intro\b/i.test(button.textContent||''));
+  if(enabled&&introButton&&!songIsActive){introButton.click();}
+  else{setStatus('Pause song playback before changing audio mode.');return;}
+ }
+ if(enabled===nativeMode&&(!enabled||nativeLoaded))return;
+ cancelPerformanceChanges();
+ const button=$('nativeToggle');
+ nativeEnablePending=true;
+ button.disabled=$('nativeOutput').disabled=$('toggle').disabled=$('song').disabled=true;
+ button.textContent=enabled?'Enabling Native Audio…':'Disabling Native Audio…';
+ try{
+  if(enabled){
+   nativeMode=true;
+   await nativeLoad();
+   if(!nativeLoaded)throw Error('Native audio did not load the selected song.');
+   stopStems();
+   button.textContent='Disable Native Audio';
+  }else{
+   if(nativeMode)await nativeCall({action:'release'});
+   nativeMode=nativeLoaded=nativeStarted=false;
+   button.textContent='Enable Native Audio';
+   setStatus('Browser preview mode');
+  }
+ }catch(error){
+  if(enabled){
+   nativeMode=nativeLoaded=nativeStarted=false;
+   button.textContent='Retry Native Audio';
+   setStatus('Native audio could not start: '+error.message);
+  }else{
+   button.textContent='Disable Native Audio';
+   setStatus('Could not disable native audio: '+error.message);
+  }
+ }finally{
+  nativeEnablePending=false;
+  button.disabled=$('toggle').disabled=$('song').disabled=false;
+  $('nativeOutput').disabled=nativeMode;
+ }
+}
+$('nativeToggle').onclick=()=>setNativeAudio(!nativeMode);
+setTimeout(autoEnableNativeAudioWhenReady,0);
+nativeAutoEnableTimer=setInterval(autoEnableNativeAudioWhenReady,300);
+
+
+
+let nativeStream=null,nativeStreamRevision=-1,nextStreamTry=0,lastNativeEvent=0;
+let nativeConfirmation=null;
+function nextNativeConfirmation(){
+ if(!nativeStream || nativeStream.readyState!==EventSource.OPEN)return Promise.resolve(null);
+ return new Promise(resolve=>{
+  const finish=status=>{
+   clearTimeout(timeout);
+   if(nativeConfirmation===finish)nativeConfirmation=null;
+   resolve(status);
+  };
+  const timeout=setTimeout(()=>finish(null),650);
+  nativeConfirmation=finish;
+ });
+}
+function closeNativeStream(){
+ nativeConfirmation?.(null);
+ nativeStream?.close();nativeStream=null;
+}
+function checkNativeStream(){
+ if(!nativeMode||!nativeLoaded){closeNativeStream();return}
+ const now=performance.now();
+ if(nativeStream && (nativeStreamRevision!==nativeTransportRevision||now-lastNativeEvent>1500)){
+  if(nativeStreamRevision===nativeTransportRevision)nextStreamTry=now+5000;
+  closeNativeStream();
+ }
+ if(nativeStream)return;
+ if(!window.EventSource || now<nextStreamTry){
+  if(state.playing||now>=nextIdleNativeCheck){
+   nextIdleNativeCheck=now+650;
+   void pollNative();
+  }
+  return;
+ }
+ const revision=nativeTransportRevision;
+ nativeStreamRevision=revision;
+ lastNativeEvent=now;
+ const stream=new EventSource('/api/operator/events?topic=native&owner='+encodeURIComponent(nativeOwner));
+ nativeStream=stream;
+ stream.onmessage=event=>{
+  if(stream!==nativeStream||revision!==nativeTransportRevision)return;
+  lastNativeEvent=performance.now();
+  const status=JSON.parse(event.data);
+  nativeConfirmation?.(status);
+  applyNativeStatus(status,lastNativeEvent,revision);
+ };
+ stream.onerror=()=>{
+  if(stream!==nativeStream)return;
+  closeNativeStream();nextStreamTry=performance.now()+5000;
+ };
+}
+setInterval(checkNativeStream,180);
+window.addEventListener('pagehide',closeNativeStream);
+
+window.addEventListener('pagehide',()=>{
+ nativeTransportRevision++;
+ state.playing=false;
+ stopStems();
+ // The server keeps the loaded performance when this view detaches.
+});
+window.addEventListener('resize',resize);new ResizeObserver(resize).observe($('canvasWrap'));
+// Live masks are scoped to this loaded song and output. Song Manager remains authoritative.
+const liveChannels = (() => {
+ let pkg, mode, items=[], groups=[], muted=new Set(), pending=false,dirty=false,confirmed=new Set();
+ const host = document.getElementById('liveChannels');
+ const levels=new Map();
+ let bank=[];
+ async function readBank(){
+  try{
+   const response=await fetch('/api/operator/global-outputs',{cache:'no-store'});
+   if(!response.ok)return;
+   bank=(await response.json()).channels;
+   mode=undefined;sync();
+  }catch(error){console.warn('Global output channels',error)}
+ }
+ setTimeout(readBank,0);
+ window.addEventListener('storage',event=>{if(event.key==='bandaoke-output-channels')void readBank()});
+ let open=false,levelPending=false,levelDirty=false;
+ function level(id){return levels.get(id)??.9}
+ function gains(sq=false){
+  if(sq)return Array.from({length:32},(_,i)=>{
+   const channel=items.find(item=>item.usb===i+1);return channel?level(channel.id):.9;
+  });
+  return groups.map(ids=>ids.length?Math.max(0,...ids.filter(id=>!muted.has(id)).map(level)):.9);
+ }
+ async function sendLevels(){
+  levelDirty=true;
+  if(levelPending||!nativeLoaded||!nativeMode)return;
+  levelPending=true;
+  try{
+   while(levelDirty&&nativeLoaded&&nativeMode){
+    levelDirty=false;
+    await nativeCall({action:'live-levels',song_id:state.pkg.id,levels:gains(mode==='sq')});
+   }
+  }catch(error){setStatus(error.message)}finally{levelPending=false}
+ }
+ function slider(button,value,label,update){
+  const cell=document.createElement('div'),input=document.createElement('input');
+  cell.className='volume-cell';button.before(cell);cell.append(button,input);
+  input.type='range';input.min=0;input.max=100;input.value=Math.round(value*100);
+  input.setAttribute('aria-label',label+' volume');input.title=input.value+'%';
+  const readout=document.createElement('output');cell.append(readout);
+  readout.textContent=input.title;
+  input.setAttribute('orient','vertical');
+  input.oninput=()=>{input.title=input.value+'%';readout.textContent=input.title;update(Number(input.value)/100)};
+ }
+ function controls(){
+  const toggle=document.createElement('button');toggle.type='button';host.prepend(toggle);
+  function expand(){host.classList.toggle('volumes-open',open);toggle.className='volume-toggle';toggle.textContent='Volume';toggle.setAttribute('aria-expanded',String(open))}
+  toggle.onclick=()=>{open=!open;expand()};expand();
+  for(const item of items){
+   const button=host.querySelectorAll('button[data-mute]')[items.indexOf(item)];
+   slider(button,level(item.id),item.label,value=>{
+    levels.set(item.id,value);window.refreshIntroMix?.();headphoneSources.update();void sendLevels();
+   });
+  }
+
+ }
+ function sync() {
+  const output = nativeMode && $('nativeOutput').value === 'sq' ? 'sq' : 'mix';
+  if (pkg === state.pkg && mode === output) return;
+  if(pkg!==state.pkg){confirmed=new Set(muted);dirty=false}
+  pkg=state.pkg;mode=output;
+  const layout=SongOutputs.open(pkg,state.prep||{});
+  groups=layout.groups;
+  items=(bank.length?bank:layout.channels).map(c=>({id:c.id,label:c.name,usb:c.usb}));
+  host.replaceChildren();
+  for (const item of items) add(item.label,item.id);
+  if(items.length) add('Mute all',null);
+  else if(pkg)host.textContent='Create output channels in Song Manager and assign your stems.';
+  controls();paint();
+ }
+ function add(label,id) {
+  const b=document.createElement('button'); b.type='button'; b.textContent=label;
+  b.dataset.mute='';b.title=label;b.onclick=() => apply(id); host.append(b);
+ }
+ function mask(forSQ=false){
+  if(forSQ)return [...new Set(items.filter(c=>muted.has(c.id)&&c.usb).map(c=>c.usb))];
+  return groups.flatMap((ids,i)=>ids.every(id=>muted.has(id))?[i]:[]);
+ }
+ const fitCanvas=document.createElement('canvas');
+ const measure=fitCanvas.getContext('2d');
+ function fitButton(b){
+  const font=getComputedStyle(host),size=parseFloat(font.fontSize);
+  const label=b.textContent,signature=[label,size,font.fontFamily,font.fontWeight].join('|');
+  if(b.dataset.fit===signature)return;
+  b.dataset.fit=signature;
+  measure.font=font.fontWeight+' '+size+'px '+font.fontFamily;
+  const inner=Math.ceil(measure.measureText('Rhythm').width*1.1);
+  host.style.setProperty('--channel-width',(inner+18)+'px');
+  const width=measure.measureText(label).width;
+  b.style.fontSize=Math.max(9,Math.min(size,Math.floor(size*inner/Math.max(1,width))))+'px';
+ }
+ function paint() {
+  window.refreshIntroMix?.();
+  [...host.querySelectorAll('button[data-mute]')].forEach((b,i) => {
+   const all=i===items.length, off=all ? muted.size===items.length : muted.has(items[i].id);
+   b.disabled=false;
+   b.setAttribute('aria-pressed',String(all?off:!off));
+   b.classList.toggle('muted-channel',off);
+   if(all)b.textContent=off?'Unmute all':'Mute all';
+   fitButton(b);
+  });
+ }
+ function apply(id) {
+  const before=muted;
+  const next=new Set(muted);
+  if(id===null){next.clear();if(before.size!==items.length)items.forEach(i=>next.add(i.id));}
+  else if(next.has(id))next.delete(id);else next.add(id);
+  muted=next;dirty=true;paint();if(nativeMode&&nativeLoaded)void sendLevels();
+  if(!nativeMode)headphoneSources.update();
+  if(!liveChannels.countEnabled())cancelCount();
+  flush();
+ }
+ async function flush(){
+  if(pending||!dirty)return;
+  if(!state.playing){confirmed=new Set(muted);dirty=false;return}
+  if(settingsBusy||transportPending||nativeEnablePending){setTimeout(flush,35);return}
+  pending=true;
+  const song=pkg,output=mode,wanted=new Set(muted);
+  dirty=false;
+  if(!liveChannels.countEnabled())cancelCount();
+  try {
+   if(mode==='sq'){
+    if(nativeLoaded)await nativeCall({action:'live-mutes',song_id:pkg.id,muted:mask(true)});
+   }else if(nativeMode && nativeLoaded){
+    await nativeCall({action:'live-mutes',song_id:pkg.id,muted:mask(),count_on:liveChannels.countEnabled()});
+   }else if(!nativeMode){
+    headphoneSources.update();
+   }
+   if(song===state.pkg&&output===mode)confirmed=wanted;
+  }catch(e){
+   if(song===state.pkg&&output===mode&&!dirty){muted=new Set(confirmed);previewKey=null;setStatus('Channel change failed: '+e.message)}
+  }finally{pending=false;sync();paint();if(dirty)flush()}
+ }
+ return {snapshot(){sync();return Object.fromEntries(items.map(c=>[c.id,[level(c.id),muted.has(c.id)]]))},
+ restore(saved){for(const [id,value] of Object.entries(saved||{})){
+  if(!Array.isArray(value))continue;
+  levels.set(id,value[0]);if(value[1])muted.add(id);else muted.delete(id);
+ }confirmed=new Set(muted);mode=undefined;sync()},introGain(id){return (items.length&&items.every(c=>muted.has(c.id)))||muted.has(id)?0:id?level(id):.15},gains,refresh(){sync();paint()},values(){sync();return mask(mode==='sq')},hasClickStem(){
+  sync();
+  const layout=SongOutputs.open(pkg,state.prep||{});
+  return layout.tracks.some((t,i)=>/click|metronome/i.test([t.name,t.fileName].join(' ')) ||
+   items.some(c=>layout.groups[i].includes(c.id)&&/click|metronome/i.test(c.label)));
+ },countEnabled(){sync(); const stemClicks=new Set();(state.prep?.tracks||[]).filter(t=>(state.pkg?.files||[]).some(f=>f.path==='audio/'+t.fileName)).forEach((t,i)=>{if(/click|metronome/i.test(t.name+' '+t.fileName))for(const id of groups[i]||[])stemClicks.add(id)});
+ const clicks=items.filter(t=>stemClicks.has(t.id)||/click|metronome/i.test(t.label)); return clicks.length?clicks.some(t=>!muted.has(t.id)):!this.allOff()},mixValues(){sync();return mask()},allOff(){sync();return items.length>0&&muted.size===items.length},get busy(){return pending}};
+})();
+
+resize();
+if(isPadDisplay){
+ if(musicianNew){
+  document.title='Bandaoke · Musician';
+  document.querySelector('h1 span').textContent='MUSICIAN';
+  document.documentElement.classList.add('musician-new','pad-mode');
+  for(const id of ['keyDown','keyUp','bpmDown','bpmUp','leaderShow']){
+   $(id).hidden=true;$(id).style.setProperty('display','none','important');
+  }
+ }
+ const script=document.createElement('script');script.src='/static/pad_flow_v18.js?v=87-starttrace2';document.body.append(script);
+}else{window.scheduleBandFrame(tick);refresh()}
+</script><script id="guitar-auto-chords" data-version="5">
+(()=>{
+
+const chordNames=['C','Db','D','Eb','E','F','F#','G','Ab','A','Bb','B'];
+const maskOf=tones=>tones.reduce((mask,n)=>mask|(1<<n),0);
+const chordTypes=new Map();
+function register(suffix,tones,rank=0){
+ const mask=maskOf(tones),before=chordTypes.get(mask);
+ if(!before||rank<before.rank)chordTypes.set(mask,{suffix,rank});
+}
+for(const [suffix,tones] of [
+ ['5',[0,7]],['',[0,4,7]],['m',[0,3,7]],['dim',[0,3,6]],['aug',[0,4,8]],
+ ['sus4',[0,5,7]],['sus2',[0,2,7]],['sus2sus4',[0,2,5,7]],
+ ['dim7',[0,3,6,9]],['m7b5',[0,3,6,10]],['dim(maj7)',[0,3,6,11]],
+ ['6',[0,4,7,9]],['m6',[0,3,7,9]],['6/9',[0,2,4,7,9]],['m6/9',[0,2,3,7,9]]
+])register(suffix,tones);
+for(const [triad,third] of [['',4],['m',3],['sus4',5],['sus2',2]]){
+ for(const [fifth,quality] of [[7,''],[6,'b5'],[8,'#5']]){
+  const base=[0,third,fifth];
+  register(triad+(quality?'('+quality+')':''),base,2);
+  for(const [interval,degree] of [[1,'b9'],[2,'9'],[3,'#9'],[5,'11'],[6,'#11'],[8,'b13'],[9,'13']]){
+   if(!base.includes(interval))register(triad+'add'+degree+(quality?'('+quality+')':''),[...base,interval],4);
+  }
+  for(const seventh of [10,11]){
+   for(const ninth of [null,1,2,3])for(const eleventh of [null,5,6])for(const thirteenth of [null,8,9]){
+    const tensions=[ninth,eleventh,thirteenth].filter(x=>x!==null);
+    if(tensions.some(x=>base.includes(x)))continue;
+    const natural=thirteenth===9?13:eleventh===5?11:ninth===2?9:7;
+    const head=triad==='m'?(seventh===11?'m(maj'+natural+')':'m'+natural):
+      (seventh===11?'maj':'')+natural+(triad||'');
+    const alterations=[quality,ninth===1?'b9':ninth===3?'#9':'',eleventh===6?'#11':'',thirteenth===8?'b13':''].filter(Boolean);
+    const suffix=head+(alterations.length?'('+alterations.join(',')+')':'');
+    const cost=alterations.length*2+(triad.startsWith('sus')?1:0);
+    register(suffix,[...base,seventh,...tensions],cost);
+    if(fifth===7)register(suffix,[0,third,seventh,...tensions],cost+5);
+   }
+  }
+ }
+}
+// Dominant voicings can include both altered ninths.
+for(const fifth of [7,6,8])for(const extra of [[],[6],[9],[6,9]]){
+ if(extra.includes(fifth))continue;
+ const modifiers=[...(fifth===6?['b5']:fifth===8?['#5']:[]),'b9','#9',...(extra.includes(6)?['#11']:[])];
+ const label=(extra.includes(9)?'13':'7')+'('+modifiers.join(',')+')';
+ register(label,[0,4,fifth,10,1,3,...extra],4+modifiers.length);
+ if(fifth===7)register(label,[0,4,10,1,3,...extra],9+modifiers.length);
+}
+function inferGuitarSymbol(notes){
+ const pitches=notes.map(n=>n.midi).filter(Number.isInteger);
+ if(!pitches.length)return '';
+ const bass=Math.min(...pitches)%12;
+ const pcs=[...new Set(pitches.map(n=>n%12))];
+ if(pcs.length<2)return '';
+ const candidates=[];
+ for(const root of pcs){
+  const mask=maskOf(pcs.map(pc=>(pc-root+12)%12));
+  const type=chordTypes.get(mask);
+  if(type)candidates.push({root,type,score:type.rank+(bass===root?0:7)});
+ }
+ candidates.sort((a,b)=>a.score-b.score);
+ if(!candidates.length||candidates[0].score===candidates[1]?.score){
+  // Keep ordinary two-note fragments quiet. For an unnamed harmony,
+  // list the actual pitches in bass-first order without inventing a root.
+  return pcs.length<3?'':'['+pcs.sort((a,b)=>(a-bass+12)%12-(b-bass+12)%12).map(pc=>chordNames[pc]).join(' ')+']';
+ }
+ const {root,type}=candidates[0];
+ return chordNames[root]+type.suffix+(root===bass?'':'/'+chordNames[bass]);
+}
+function autoGuitarRow(events, symbols) {
+  const beats = new Map();
+  for (const n of events) {
+    if (!Number.isFinite(n.beat) || !Number.isFinite(n.midi) || !Number.isFinite(n.time)) continue;
+    if (!beats.has(n.beat)) beats.set(n.beat,[]);
+    beats.get(n.beat).push(n);
+  }
+  const items=symbols.map(c=>({...c,explicit:true}));
+  for (const ns of beats.values()) {
+    const attacks=ns.filter(n=>!n.tie && n.attack!==false);
+    if (!attacks.length) continue;
+    const time=Math.min(...attacks.map(n=>n.time));
+    if (symbols.some(c=>Math.abs(c.time-time)<.045)) continue;
+    items.push({time,text:inferGuitarSymbol(ns)});
+  }
+  items.sort((a,b)=>a.time-b.time||Number(!!b.explicit)-Number(!!a.explicit));
+  const out=[];
+  let last='',lastTime=-Infinity;
+  for(const c of items){
+    if(c.text&&(c.explicit||c.text!==last||c.time-lastTime>2.5))out.push(c);
+    last=c.text;lastTime=c.time;
+  }
+  return out;
+}
+function isRhythmPart(t){
+ return !!t&&!t.savedChordCollection&&instrumentRole(t)==='rhythm'&&!/bass/i.test(trackType(t));
+}
+const configureBase=configureInstrumentViews;
+configureInstrumentViews=function(t){
+ configureBase(t);
+ if(!isRhythmPart(t))return;
+ const select=$('view');
+ const existing=Array.from(select.options).find(o=>o.value==='chords');
+ const selected=select.value==='chords';
+ if(existing)existing.value='guitarChords';
+ else select.add(new Option('Chords','guitarChords'));
+ if(selected){select.value='guitarChords';state.view='guitarChords'}
+};
+const chordControl=document.createElement('label');
+chordControl.textContent='Chords ';
+const chordChoice=document.createElement('select');
+chordChoice.setAttribute('aria-label','Guitar chord source');
+for(const [value,label] of [['auto','Auto chords'],['song','Song Manager chords'],['off','Off']]){
+ chordChoice.add(new Option(label,value));
+}
+chordControl.append(chordChoice);
+$('view').closest('label')?.insertAdjacentElement('afterend',chordControl);
+if(!chordControl.isConnected)$('view').insertAdjacentElement('afterend',chordControl);
+chordChoice.onchange=()=>draw();
+let cachedTrack=null, cachedPrep=null, row=[];
+const originalFlowDraw=draw;
+draw=function(now){
+ originalFlowDraw(now);
+ const track=state.track;
+ const standalone=state.view==='guitarChords';
+ const active=['tab','notes','guitarChords'].includes(state.view)&&!!track&&!track.savedChordCollection&&!state.instrumentIsBass&&(isRhythmPart(track)||instrumentRole(track)==='lead'||/guitar/i.test(trackType(track))||
+   (!/drum|percussion/i.test(trackType(track)) && !track.isDrums &&
+    state.events.some(note=>note.fret!=null && note.string!=null)));
+ const off=chordChoice.options[2];
+ off.disabled=standalone;
+ if(standalone&&chordChoice.value==='off')chordChoice.value='auto';
+ chordControl.hidden=!active;
+ const trace=$('trace'),mode=active&&chordChoice.value==='auto'?'ON':'OFF';
+ if(trace.textContent.endsWith('chord inference: '+(mode==='ON'?'OFF':'ON')))trace.textContent=trace.textContent.replace(/chord inference: (ON|OFF)$/,'chord inference: '+mode);
+ if(!active||chordChoice.value==='off')return;
+ if(cachedTrack!==track||cachedPrep!==state.prep){
+  cachedTrack=track;cachedPrep=state.prep;
+  const notes=arr(track.notes||track.events).map(n=>({
+   beat:num(n.beat),time:noteTime(n,track),midi:num(n.midi)??midiOfName(noteName(n)),tie:n.tie??n.tie_destination,attack:n.attack
+  }));
+  row=manualChordChanges(autoGuitarRow(notes,state.instrumentChords||[]));
+ }
+ const events=chordChoice.value==='song'?state.chords:row;
+ const w=canvas.clientWidth,h=canvas.clientHeight;
+ if(!events?.length||!w||!h)return;
+ const scale=w/Math.max(.5,(state.barSpan||2)*state.bars);
+ const visualLeft=flowPaintPosition;
+ const left=visualLeft-w*.30/scale,right=visualLeft+w*.70/scale;
+ ctx.save();
+ ctx.font='bold '+(standalone?Math.round(16*state.font):Math.max(13,Math.min(23,Math.round(state.font*10))))+'px system-ui';
+ ctx.fillStyle='#ffb3dd';ctx.textBaseline='middle';ctx.textAlign='left';
+ const shift=state.key+(state.sourceShift||0)-(state.capo||0);
+ const items=flowLayout('guitar',events,scale,shift+'|'+keyName(state.key),c=>
+  c.text.startsWith('[')&&c.text.endsWith(']')?
+   c.text.replace(/[A-G][b#]?/g,n=>transposedChord(n,shift)):transposedChord(c.text,shift),chordChoice.value==='auto');
+ const laneCount = items.reduce((count,item)=>Math.max(count,item.lane+1),1);
+ const chordLaneBottom = h*(standalone ? .28 : .16);
+ const chordLaneTop = h*.045;
+ const laneStep = Math.min(parseFloat(ctx.font.replace('bold ',''))+2,
+  (chordLaneBottom-chordLaneTop)/Math.max(1,laneCount-1));
+ visibleFlow(items,flowPaintPosition*scale-w*.30,w,(item,xx)=>{
+  ctx.fillText(item.label,xx,chordLaneBottom-item.lane*laneStep);
+ });
+ ctx.restore();
+};
+draw();
+
+})();
+</script><style id="operator-chat-style">.team-operator-chat{margin:12px 0;padding:10px;background:#171e31;color:#fafafa;border:1px solid #53617c;border-radius:8px}.team-operator-chat summary{cursor:pointer}.team-operator-chat form{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.team-operator-chat [data-text]{flex:1;min-width:140px}.team-operator-chat [data-log]{max-height:180px;overflow:auto}.chat-alert{color:#ff97ac}nav a[data-operator-route]{display:inline-block;margin:3px 6px;color:inherit}</style><script id="operator-team-chat-v7" data-role="leader" src="/static/team_chat_v13.js?v=53"></script><script src="/static/operator_workspace_tabs_v7.js"></script><script src="/static/leader_show.js?v=v95-pc-transport-control-v1"></script>
+<script src="/static/show_sections.js"></script>
+<script src="/static/control_help95.js" defer></script>
+</body></html>
+<!-- Bandaoke transport V13 -->
+<!-- Bandaoke transport V14 -->
+<!-- Bandaoke transport V15 -->
+<!-- Bandaoke transport V16 -->
+<!-- Bandaoke transport V17 -->
+
+<!-- Bandaoke workspace update V23 -->
+
+<!-- Bandaoke workspace update V24 -->
+
+<!-- Bandaoke workspace update V25 -->
+
+<!-- Bandaoke workspace update V26 -->
+
+<!-- Bandaoke workspace update V27 -->
+
+<!-- Bandaoke workspace update V28 -->
+
+<!-- Bandaoke workspace update V30 -->
+
+<!-- Bandaoke workspace update V31 -->
+
+<!-- Bandaoke workspace update V32 -->
+
+<!-- Bandaoke workspace update V33 -->
+
+<!-- Bandaoke workspace update V35 -->
+
+<!-- Bandaoke workspace update V36 -->
+
+<!-- Bandaoke workspace update V37 -->
+
+<!-- Bandaoke workspace update V38 -->
+
+<!-- Bandaoke workspace update V39 -->
+
+<!-- Bandaoke workspace update V43 -->
+
+<!-- Bandaoke workspace update V44 -->
+
+<!-- Bandaoke workspace update V45 -->
+
+<!-- Bandaoke workspace update V47 -->
+
+<!-- Bandaoke workspace update V48 -->
+
+<!-- Bandaoke workspace update V49 -->
+
+<!-- Bandaoke workspace update V50 -->
+
+
+
+
+
+<!-- Bandaoke Band Leader V78 -->
+<!-- v95-pc-transport-control-v1 -->

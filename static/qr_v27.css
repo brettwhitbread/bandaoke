@@ -1,0 +1,4 @@
+/* Camera and Song Output use the same compact QR group geometry. */
+.output-video-qr div.show-qr{position:fixed!important;top:2vh!important;right:2vw!important;bottom:auto!important;width:clamp(198px,22.8vw,396px)!important;height:auto!important;max-height:45.6vh!important;display:flex!important;flex-direction:column!important;gap:1px!important;padding:2px!important;box-sizing:border-box!important}
+.output-video-qr div.show-qr img{width:min(20.4vw,312px)!important;height:min(20.4vw,312px)!important;max-height:30vh!important;object-fit:contain!important}
+.output-video-qr div.show-qr .qr-code-label strong{font-size:clamp(26px,3.36vw,62.4px)!important;line-height:1!important;letter-spacing:.08em}

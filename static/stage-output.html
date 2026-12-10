@@ -1,0 +1,26 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bandaoke · Camera</title><link rel="stylesheet" href="/static/layout_v27.css"><link rel="stylesheet" href="/static/style.css"><link rel="stylesheet" href="/static/qr_v24.css"><link rel="stylesheet" href="/static/qr_v26.css"><link rel="stylesheet" href="/static/qr_v27.css"><link rel="stylesheet" href="/static/qr_v28.css"><link rel="stylesheet" href="/static/qr_v29.css"><link rel="stylesheet" href="/static/operator_v24.css"><style>body{height:100vh;display:flex;flex-direction:column}main{position:relative;max-width:none;width:100%;padding:0}.camera-qr{z-index:1}header{border-bottom:0!important}header[hidden],footer[hidden]{display:none!important}</style>
+<style>html,body{margin:0;background:#050507;color:white;font:15px system-ui}header{display:flex;align-items:center;gap:12px;padding:9px 14px;background:#17171d}header strong{margin-right:auto}button{padding:9px 13px;border-radius:7px;border:1px solid #777;background:#333;color:white;cursor:pointer}main{height:auto;flex:1;min-height:0;background:black}iframe{width:100%;height:100%;border:0}footer{padding:8px 12px;background:#17171d;color:#ffc46a;font-size:12px}html:fullscreen header,html:fullscreen footer{display:none}html:fullscreen main{height:100dvh}</style>
+<header><strong>BANDAOKE <span class="camera-title">CAMERA</span> <span class="camera-live">WebRTC LIVE</span></strong><button onclick="reloadStream()">Reconnect</button><button onclick="document.documentElement.requestFullscreen?.()">Full screen</button><span id="status">Waiting for local media server</span></header>
+<main><iframe id="player" title="OBS Program WebRTC Stage Output" allow="autoplay; fullscreen" referrerpolicy="no-referrer"></iframe><div class="out camera-qr output-video-qr"><div class="show-qr"><img alt="Scan to request a song" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAASgAAAEoAQAAAADDfFG0AAABrUlEQVR4nO1ZMY7DMAwjD/n/l3kDJV+ULh0OkQZpieESKEHYNG1R+KJ+vgEtalGLWtSrqAsA6LEICBQIQGe2hddU1AXAmsBqeQxRZ3Yu+y69rJXlusnGUHIs+za9XJRAAWB8+3hNRRW9BDBsq8g1ln2bXqEOYecCQZ3Zuey79IqjkKIIgIJ4Zlt4TUWVfWe3B0SvskZeo1EECZLKLIFIYQQ3T5SKZXQSamQuZbAwYCr7rvVFASIFkM5eAqT4ZTj7V1HHprym7PFyVM0oNpd9k16x8872s3vlVAuv4SiR3n9yYiUVF6P1+1KZ772Y7GOyTrc70VT2vf6Vt+2P43Es+9Z8n28UEPxh2tdY9l0oRXxABAo83gxns38dRVAgpXNSRmnPx0ddAKCavXyLFLV+/1HMC5ATqo/HGAL7vvqs+j7h8OoXsNyXm+/vVfpDoFOEpcow1sJrNkqSbFw6RyP+Xi6Gs38T9egPRacjN2M6/lT2zSjS+cuK5XWyn9cgVOkP3fq12Y/c9VWr9IciRBCCOx9cv39U7Q9ZpjgeW3lNRdW+7Bv/uKhFLWpR/4P6BUdltFv0oj2qAAAAAElFTkSuQmCC"><div>SCAN TO REQUEST SONG</div><div class="qr-code-label">SHOW CODE <strong id="showCode">----</strong></div></div></div></main>
+<footer>Video only. Requires MediaMTX and the FFmpeg publisher. Measured WebRTC latency is approximately 180 ms behind Hollyland; this is a reference only, not an applied delay.</footer>
+<script>
+// Use the same local hostname as Bandaoke. Do not route video through Cloudflare.
+const host=location.hostname;const status=document.getElementById('status');const player=document.getElementById('player');
+function reloadStream(){if(host==='songs.rockstar-experience.com'){status.textContent='Open Stage Output using the Bandaoke local IP, not the public guest URL';return;}const url=`http://${host}:8889/bandaoke?autoplay=yes&muted=yes`;player.src='about:blank';setTimeout(()=>{player.src=url;status.textContent='WebRTC player — local MediaMTX :8889';},100)}
+if(new URLSearchParams(location.search).has('clean')){document.querySelector('header').hidden=true;document.querySelector('footer').hidden=true}
+reloadStream();
+</script><script src="/static/camera_qr_v24.js"></script>
+<script src="/static/control_help95.js" defer></script>
+</html>
+
+<!-- Bandaoke workspace update V23 -->
+
+<!-- Bandaoke workspace update V24 -->
+
+<!-- Bandaoke workspace update V26 -->
+
+<!-- Bandaoke workspace update V27 -->
+
+<!-- Bandaoke workspace update V28 -->
+
+<!-- Bandaoke workspace update V29 -->

@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en"><script src="/static/operator_stream_v70.js"></script>
+<meta charset="utf-8"><title>Bandaoke · Direct Output</title><link rel="stylesheet" href="/static/mc_alerts_v28.css"><link rel="stylesheet" href="/static/direct_v29.css"><link rel="stylesheet" href="/static/refinements_v30.css"><script defer src="/static/alerts_v30.js"></script>
+<style>body{margin:0;background:black;color:white}iframe{position:absolute;inset:0;width:100%;height:100%;border:0}button{position:absolute;top:10px;left:10px;z-index:2}body:fullscreen button{display:none}</style>
+<button type="button" id="fullscreen">Full screen</button><iframe title="Bandaoke live video output"></iframe><div id="mcStageOverlay" hidden></div>
+<script src="/static/display_pages_v31.js"></script><script>
+const frame=document.querySelector('iframe');
+const pages=window.bandaokeDisplayPages;
+let active;
+document.getElementById('fullscreen').onclick=()=>document.body.requestFullscreen();
+async function refresh(){
+ try{
+  const response=await fetch('/api/operator/direct-output',{cache:'no-store'});
+  if(!response.ok)throw Error();
+  const data=await response.json();
+  const source=data.obs?'about:blank':pages[data.selected];
+  if(source!==active){frame.src=source;active=source}
+ }catch{}
+ finally{setTimeout(refresh,400)}
+}
+refresh();
+</script>
+<script src="/static/control_help95.js" defer></script>
+</html>
+
+<!-- Bandaoke workspace update V26 -->
+
+<!-- Bandaoke workspace update V29 -->
+
+<!-- Bandaoke workspace update V30 -->
+
+<!-- Bandaoke workspace update V31 -->

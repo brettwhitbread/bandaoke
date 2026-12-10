@@ -1,0 +1,13 @@
+#stagePrompts .alert-buttons{display:grid;grid-template-columns:repeat(auto-fit,minmax(195px,1fr));gap:8px}
+#stagePrompts .alert-buttons button{min-height:44px;font-weight:800}
+#stagePrompts .alert-buttons .celebrate-button{background:#c59a18;color:#111;border-color:#ffdf66}
+#mcStageOverlay{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;box-sizing:border-box;padding:5vw;background:#000;color:#fff;text-align:center;font-family:Arial,sans-serif}
+#mcStageOverlay[hidden]{display:none!important}
+#mcStageOverlay .warning-message{max-width:96vw;color:#fff;font-size:clamp(44px,10vw,180px);font-weight:1000;line-height:1.04;letter-spacing:.015em;text-wrap:balance}
+#mcStageOverlay.celebration{overflow:hidden;background:radial-gradient(ellipse at center,#29103a 0,#08050d 55%,#000 100%)}
+#mcStageOverlay .rockstar-card{position:relative;z-index:2;display:grid;justify-items:center;gap:1.2vh}
+#mcStageOverlay .rockstar-kicker{font-size:clamp(20px,3.4vw,56px);font-weight:800;letter-spacing:.28em;color:#ffda55}
+#mcStageOverlay .rockstar-title{font-size:clamp(76px,18vw,310px);line-height:.86;font-weight:1000;letter-spacing:.02em;color:#fff;text-shadow:0 0 25px #ff72d5,0 0 55px #ffda55}
+#mcStageOverlay .rockstar-message{font-size:clamp(24px,5vw,78px);font-weight:800;color:#ffda55}
+#mcStageOverlay .rockstar-confetti{position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(circle,#ff72d5 0 3px,transparent 4px),radial-gradient(circle,#ffda55 0 3px,transparent 4px),radial-gradient(circle,#fff 0 2px,transparent 3px);background-size:83px 90px,113px 125px,61px 71px;animation:rockstar-sparkle 1.3s linear infinite}
+@keyframes rockstar-sparkle{from{background-position:0 -100px,30px -120px,10px -90px}to{background-position:15px 100vh,-25px 100vh,38px 100vh}}

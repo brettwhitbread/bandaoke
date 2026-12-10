@@ -1,0 +1,781 @@
+<!doctype html><html lang="en" class="bandaoke-operator"><script src="/static/operator_stream_v70.js"></script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bandaoke • MC</title><link rel="stylesheet" href="/static/mc_alerts_v28.css"><link rel="stylesheet" href="/static/direct_v29.css"><link rel="stylesheet" href="/static/refinements_v30.css"><link rel="stylesheet" href="/static/workflow_v31.css"><link rel="stylesheet" href="/static/prompts_v32.css"><script defer src="/static/mc_workflow_v32.js"></script><script defer src="/static/alerts_v30.js"></script><script defer src="/static/mc_direct_v29.js"></script><link rel="stylesheet" href="/static/layout_v27.css"><link rel="stylesheet" href="/static/layout_v26.css"><link rel="stylesheet" href="/static/layout_v25.css"><link rel="stylesheet" href="/static/operator_v24.css"><link rel="stylesheet" href="/static/style.css"><script id="pad-page-refresh95">
+(function(){
+ function mount(){
+  if(!navigator.maxTouchPoints&&!('ontouchstart' in window)&&!navigator.standalone)return;
+  if(/^(localhost|127\.0\.0\.1|\[::1\])$/i.test(location.hostname))return;
+  var title=document.querySelector('h1');
+  if(!title||document.getElementById('padRefresh95'))return;
+  var row=document.createElement('div');
+  row.className='padRefreshRow95';
+  title.parentNode.insertBefore(row,title);
+  row.appendChild(title);
+  if(row.parentNode.tagName==='DIV'&&row.parentNode.parentNode.tagName==='HEADER')row.parentNode.classList.add('padRefreshHost95');
+  var button=document.createElement('button');
+  button.id='padRefresh95';button.type='button';button.textContent='Refresh';
+  button.setAttribute('aria-label','Refresh this page and reconnect to the show PC');
+  row.appendChild(button);
+  button.onclick=function(){
+   var page=window;
+   try{if(window.top.location.origin===location.origin)page=window.top}catch(e){}
+   var request=new XMLHttpRequest();
+   button.disabled=true;button.textContent='Checking…';
+   function retry(){button.disabled=false;button.textContent='Retry refresh'}
+   request.onload=function(){if(request.status>=200&&request.status<400)page.location.reload();else retry()};
+   request.onerror=request.ontimeout=retry;
+   request.open('GET','/static/layout_v26.css?refresh95='+Date.now(),true);
+   request.timeout=4000;request.send();
+  };
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount);else mount();
+})();
+</script><style>
+.padRefreshRow95{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0;flex:1 1 auto}
+header>.padRefreshHost95{flex:1 1 auto;min-width:0}
+.padRefreshRow95 h1{min-width:0;flex:1 1 auto}
+#padRefresh95{position:static;flex:0 0 auto;margin:0 0 0 auto;padding:4px 9px;min-height:28px;font:600 13px/1.15 sans-serif;white-space:nowrap;touch-action:manipulation}
+</style><header><h1>BANDAOKE <span>ROCKSTAR EXPERIENCE</span></h1><nav class="operator-tabs" aria-label="Bandaoke navigation"><a class="tab-link active" href=" target="_top"/workspace#mc" aria-current="page">MC Control</a><a class="tab-link" href=" target="_top"/workspace#library">Song Library</a><a class="tab-link" href=" target="_top"/workspace#settings">Settings</a><a class="tab-link" href="/workspace#band-leader-new">Band Leader</a><a class="tab-link" href="/workspace#musician-new">Musician</a><a class="tab-link" href=" target="_top"/workspace#song-import">Song Import</a><a class="tab-link" href="/guest">Guest</a><a class="tab-link" href="/kiosk">Kiosk</a><a class="tab-link" href="/output" target="_blank" rel="noopener" title="Open display in a separate browser tab">Queue Display</a><a class="tab-link" href="/stage-output" target="_blank" rel="noopener" title="Open display in a separate browser tab">Camera</a><span class="tab-actions"><button onclick="logoutMC()">Log out</button></span></nav></header><style>.obs-topbar{padding:12px 18px!important}.obs-barline{display:flex;align-items:center;flex-wrap:wrap;gap:14px}.obs-barline h2{margin:0;white-space:nowrap}.obs-buttons{display:flex;gap:14px;flex-wrap:wrap}.obs-buttons button{min-width:98px;min-height:49px;padding:10px 17px;font-size:16px;font-weight:750;border:2px solid #69616b;border-radius:11px;cursor:pointer}.obs-buttons button.obs-live{background:#117b43!important;color:#fff!important;border:3px solid #68ff9f!important;box-shadow:0 0 0 3px rgba(57,224,123,.22);font-size:18px}.obs-buttons button.obs-live::after{content:' • LIVE';font-size:11px}.obs-buttons button:disabled{opacity:.4;cursor:not-allowed}.obs-barline #obsStatus{flex:1;min-width:160px;font-size:12px}@media(max-width:700px){.obs-buttons{gap:10px}.obs-buttons button{min-width:78px}}.draghandle{touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}</style><style>.obs-barline{align-items:center}.obs-live-group,.obs-preview-group{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.obs-group-label{font-size:13px;color:#f4c755}.obs-preview-group button.obs-preview-selected{border-color:#f24caa!important;background:#60314f!important;color:white!important}.obs-preview-panel{margin-top:14px;padding:12px;border:1px solid #6a5362;border-radius:12px;max-width:680px}.obs-preview-panel img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:contain;background:#0a0a0c;border-radius:8px}.obs-preview-panel.hidden{display:none!important}@media(max-width:1150px){.obs-barline{align-items:flex-start}.obs-live-group,.obs-preview-group{width:100%}.obs-buttons{gap:10px}.obs-barline #obsStatus{width:100%}}@media(max-width:600px){.obs-buttons button{min-width:0;flex:1;padding:10px 6px;font-size:14px}.obs-buttons{width:100%;flex-wrap:nowrap;gap:7px}.obs-live-group,.obs-preview-group{gap:7px}}</style><main><section class="panel" id="directControls" hidden>
+ <h2>Direct video output</h2><div id="directLayout"><div id="directControlStack"><div class="row" id="directChoices">
+ <button type="button" data-output="Song">Song</button><button type="button" data-output="Queue">Queue</button>
+ <button type="button" data-output="Intro">Intro</button><button type="button" data-output="Info">Info</button><button type="button" data-output="Camera">Camera</button>
+ <button type="button" id="openDirectOutput">Open display</button><button type="button" id="directPreviewToggle" aria-expanded="true" onclick="toggleDirectPreview()">Hide preview</button>
+ </div><section id="stagePrompts" aria-label="Stage warnings"><div class="alert-buttons"><button type="button" data-stage-alert="DRINKS OFF STAGE">DRINKS OFF STAGE</button><button type="button" data-stage-alert="KEEP THE MIC TO YOURSELF">KEEP THE MIC TO YOURSELF</button><button type="button" data-stage-alert="TWO SINGERS MAXIMUM">TWO SINGERS MAXIMUM</button><button type="button" data-stage-alert="MICROPHONE CLOSER TO YOUR MOUTH">MICROPHONE CLOSER TO YOUR MOUTH</button><div class="custom-warning"><span class="custom-label">Custom warning</span><button type="button" id="customStageAlert">Set warning</button></div><button type="button" id="rockstarThanks" class="celebrate-button">ROCKSTAR — THANK YOU!</button></div><button type="button" id="editCustomWarning" hidden>Edit custom warning</button><label for="infoPhotosRefresh">Info screen photos</label><div class="row"><button type="button" id="infoPhotosRefresh">Refresh picture list</button><span id="infoPhotoStatus" class="note" role="status">Photos are read from the Pictures folder in the Bandaoke folder.</span></div></section></div><div id="directPreviewBox"><iframe id="directPreview" title="Live direct video output preview"></iframe><div id="mcStageOverlay" hidden aria-live="assertive" aria-atomic="true"></div></div></div></section><section class="panel obs-topbar" hidden><div class="obs-barline"><h2>OBS Scene Control</h2><div class="obs-live-group"><strong class="obs-group-label">LIVE</strong><div id="obsSceneButtons" class="obs-buttons"><button type="button" data-scene="Song" onclick="selectOBS('Song')">Song</button><button type="button" data-scene="Queue" onclick="selectOBS('Queue')">Queue</button><button type="button" data-scene="Info" onclick="selectOBS('Info')">Info</button><button type="button" data-scene="Camera" onclick="selectOBS('Camera')">Camera</button></div></div><div class="obs-preview-group"><strong class="obs-group-label">PREVIEW</strong><div id="obsPreviewButtons" class="obs-buttons"><button type="button" data-scene="Song" onclick="toggleOBSPreview('Song')">Song</button><button type="button" data-scene="Queue" onclick="toggleOBSPreview('Queue')">Queue</button><button type="button" data-scene="Info" onclick="toggleOBSPreview('Info')">Info</button><button type="button" data-scene="Camera" onclick="toggleOBSPreview('Camera')">Camera</button></div></div><span id="obsStatus" class="note" aria-live="polite">Checking OBS…</span></div><div id="obsPreviewPanel" class="obs-preview-panel hidden"><div class="row between"><strong id="obsPreviewTitle">Preview</strong><button type="button" onclick="closeOBSPreview()">✕ Close</button></div><img id="obsPreviewImage" alt="OBS scene preview" width="640" height="360"><p id="obsPreviewMessage" class="note" aria-live="polite">Loading preview…</p></div></section><div class="grid"><div><section class="panel"><div class="row between"><h2>On stage</h2><span class="pill">PERFORMING</span></div><div class="performing"><div id="performer"></div><div id="onStageActions"><div id="performerActions"></div><div id="mcPlayback"></div></div></div><button class="gold wide" onclick="run('start')" id="startButton">▶ Next singer on stage</button></section><section class="panel"><div class="row between"><h2>Waiting queue <span id="newGuestRequest" role="status" hidden>New Guest Request</span></h2><span class="pill" id="count"></span></div><p class="note">Drag the ☰ handle to reorder singers, or use ↑ and ↓.</p><!-- guest priority start --><div id="guest-priority-tools">
+  <button type="button" class="primary" data-shuffle title="Keeps the next singer and the first appearance of each singer in the top four in place">Guest Priority Shuffle</button>
+  <button type="button" data-undo disabled>Undo shuffle</button>
+  <small data-span></small>
+  <span role="status" aria-live="polite"></span>
+</div>
+<style>
+#queue button[data-priority-lock]{white-space:nowrap}
+#queue button[data-priority-lock][aria-pressed="true"]{background:#ffcc58;color:#211900;border-color:#ffcc58;font-weight:700}
+#queue .shuffle-flag{display:inline-block;background:#561e25;color:#ffadad;font-size:11px;font-weight:700;line-height:1.25;padding:2px 4px;margin:2px 4px 0 0;border-radius:3px}
+</style>
+<script>
+(() => {
+  const box = document.querySelector('#guest-priority-tools');
+  const shuffle = box.querySelector('button');
+  const undo = box.querySelector('[data-undo]');
+  const undoKey = show => 'bandaoke.shuffleUndo.v1.' + show;
+  const undoData = show => JSON.parse(localStorage.getItem(undoKey(show)) || '[]');
+  let activeShow;
+  function updateUndo(show) {activeShow=show; undo.disabled=busy || !undoData(show).length;}
+  const message = box.querySelector('[role=status]');
+  let busy = false;
+  let serverLocks = true;
+  const key = show => 'bandaoke.slotLocks.v2.' + show;
+  const identify = e => JSON.stringify([e.id,e.created,e.singer,e.song]);
+  const singerKey = row => (row.priority_singer || row.singer).trim().replace(/\s+/g,' ').toLowerCase();
+  function overrides(show) {
+    return JSON.parse(localStorage.getItem(key(show)) || '{}');
+  }
+  function locked(e, choices) {
+    return choices[identify(e)] ?? Boolean(e.shuffle_locked);
+  }
+  function shuffleLocks(waiting,show,performances=[]) {
+    const choices=overrides(show);
+    const seen=new Set();
+    const titles=performances.slice(-10).map(titleKey);
+    for (const [i,row] of waiting.slice(0,4).entries()) {
+      const singer=singerKey(row);
+      if (!seen.has(singer) && (i===0 || !titles.slice(-10).includes(titleKey(row)))) choices[identify(row)]=true;
+      titles.push(titleKey(row));
+      seen.add(singer);
+    }
+    return choices;
+  }
+  async function read(path, options={cache:'no-store'}) {
+    const response = await fetch(path,options);
+    const result = await response.json();
+    if (!response.ok) {
+      const error = new Error(result.error || 'Queue request failed.');
+      error.status = response.status;
+      throw error;
+    }
+    return result;
+  }
+  const state = () => read('/api/state');
+  const post = payload => read('/api/action',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+  function draw(button, entry, choices) {
+    const on = locked(entry,choices);
+    button.textContent = on ? '🔒 Locked' : 'Lock';
+    button.setAttribute('aria-pressed',String(on));
+    button.title = (on ? 'Unlock ' : 'Lock ') + entry.singer + ' — ' + entry.song + ' for shuffling';
+  }
+  // The show PC writes local wall-clock ISO strings. Treat them consistently
+  // across MC devices, regardless of the tablet's timezone.
+  function wallTime(text) {
+    if (!text) return NaN;
+    const iso=String(text).replace(' ','T');
+    return Date.parse(/(?:Z|[+-]\d\d:\d\d)$/i.test(iso)?iso:iso+'Z');
+  }
+  function requestTime(row) {
+    return wallTime(row.booking_created || ((!row.guest_history_id && !row.guest_token)?row.created:null));
+  }
+  function bookingBonus(submitted, latest) {
+    if (!Number.isFinite(submitted) || !Number.isFinite(latest)) return 0;
+    const minutesEarlier=(latest-submitted)/60000;
+    if (minutesEarlier>=60) return 50;
+    if (minutesEarlier>=30) return 40;
+    if (minutesEarlier>=15) return 30;
+    return minutesEarlier>0 ? 20 : 0;
+  }
+  function timing(state) {
+    if (state.priority_clock) return state.priority_clock.map(wallTime);
+    // Older dispatchers expose fewer records. Their observed span is a
+    // conservative lower bound, so a missing record cannot widen the limits.
+    const known=[...(state.requests||[]).map(r=>wallTime(r.created)),
+      ...[...state.waiting,...state.performing,...state.completed].map(requestTime)].filter(Number.isFinite);
+    return known.length?[Math.min(...known),Math.max(...known)]:[];
+  }
+  function completeShuffleState(current,performances) {
+    if (Array.isArray(current.priority_late_batch) && current.waiting.every(row=>'priority_singer' in row)) return;
+    const all=[...current.waiting,...current.performing,...current.completed];
+    const personal=row=>String(row.guest_token || '').length>=16;
+    // Older snapshots retain session tokens on entries but omit the shuffle key.
+    const oldest=new Map();
+    for (const row of [...all].sort((a,b)=>a.id-b.id)) {
+      if (personal(row) && !oldest.has(row.guest_token))
+        oldest.set(row.guest_token,row.priority_singer || row.singer);
+    }
+    const aliases=new Map();
+    for (const row of all) {
+      if (!personal(row)) continue;
+      if (!('priority_singer' in row)) row.priority_singer=oldest.get(row.guest_token);
+      const alias=row.singer.trim().replace(/\s+/g,' ').toLowerCase();
+      if (!aliases.has(alias)) aliases.set(alias,new Set());
+      aliases.get(alias).add(singerKey(row));
+    }
+    for (const row of performances) {
+      const candidates=aliases.get(singerKey(row));
+      if (!('priority_singer' in row) && candidates?.size===1)
+        row.priority_singer=[...candidates][0];
+    }
+    if (Array.isArray(current.priority_late_batch)) return;
+    const limits=timing(current);
+    if (Array.isArray(current.priority_clock) && limits.length===2 && limits[0]===limits[1]) {
+      current.priority_late_batch=[];
+      return;
+    }
+    // Without persisted endpoints the true start can be earlier. Count all
+    // retained requests toward the cap rather than understating late bookings.
+    const cutoff=Array.isArray(current.priority_clock) && limits.length===2
+      ? limits[0]+(limits[1]-limits[0])*0.75 : -Infinity;
+    const likelyLate=t=>!Number.isFinite(t) || t>=cutoff;
+    const totals=new Map(), completed=new Map();
+    const increment=(map,n)=>map.set(n,(map.get(n)||0)+1);
+    for (const row of all) if (likelyLate(requestTime(row))) increment(totals,singerKey(row));
+    for (const r of current.requests || []) {
+      if (likelyLate(wallTime(r.created))) increment(totals,singerKey({...r,priority_singer:r.priority_singer || oldest.get(r.guest_token)}));
+    }
+    for (const row of current.completed) increment(completed,singerKey(row));
+    const singers=new Set(current.waiting.map(singerKey));
+    const experienced=[...singers].filter(n=>completed.get(n)>=2).length;
+    current.priority_late_batch=current.waiting.filter(row=>{
+      const n=singerKey(row);
+      return likelyLate(requestTime(row)) && totals.get(n)>=(Number(current.max_requests)||1)
+        && 2*(experienced-Number(completed.get(n)>=2))<=singers.size-1;
+    }).map(row=>row.id);
+  }
+  function recentGroup(rows,limits) {
+    const [first,last]=limits, span=last-first;
+    if (!(span>0)) return null;
+    const times=rows.map(requestTime);
+    if (!times.every(Number.isFinite)) return null;
+    const recent=t=>(last-t)*4<=span;
+    const start=times.findIndex(recent);
+    return start>=0 && rows.length-start>=2 && times.slice(start).every(recent) ? start : null;
+  }
+  function titleKey(row) {
+    const parts=(row.song || '').normalize('NFKC').trim().split(/\s+[-–—]\s+/);
+    if (parts.length>1) parts.pop();
+    return parts.join(' - ').toLowerCase().replace(/’/g,"'").replace(/\s+/g,' ');
+  }
+  function boundedOrder(current,goal,choices,performances) {
+    const rows=current.waiting, limits=timing(current);
+    const span=limits.length===2?limits[1]-limits[0]:NaN;
+    const turns=new Set(performances.map(r=>singerKey(r)));
+    const repeat=new Set(), times=new Map(), rank=new Map(goal.map((id,i)=>[id,i]));
+    for (const row of rows) {
+      const n=singerKey(row);
+      if (turns.has(n)) repeat.add(row.id);
+      turns.add(n); times.set(row.id,requestTime(row));
+    }
+    function canPass(up,down) {
+      return Math.abs(times.get(up.id)-times.get(down.id))*(repeat.has(down.id)?2:4)<=span;
+    }
+    const restricted=new Set(current.priority_late_batch || []);
+    const boundary=recentGroup(rows,limits);
+    const firstAllowed=new Map(rows.map((row,i)=>[row.id,restricted.has(row.id)?Math.min(i,boundary ?? Math.ceil(rows.length/2)):0]));
+    const order=[...rows], free=[];
+    rows.forEach((r,i)=>{if (!locked(r,choices)) free.push(i);});
+    // Adjacent movable slots may straddle a lock. Check both moving songs
+    // against every intervening fixed song before accepting that swap.
+    for (let pass=0;pass<free.length;pass++) {
+      let changed=false;
+      for (let k=1;k<free.length;k++) {
+        const a=free[k-1],b=free[k], down=order[a],up=order[b];
+        if (a<firstAllowed.get(up.id) || rank.get(up.id)>=rank.get(down.id) || !canPass(up,down)) continue;
+        let legal=true;
+        for (let p=a+1;p<b;p++) {
+          if (!canPass(up,order[p]) || !canPass(order[p],down)) {legal=false;break;}
+        }
+        if (legal) {order[a]=up;order[b]=down;changed=true;}
+      }
+      if (!changed) break;
+    }
+    // Compare with the ORIGINAL order too, including pairs crossing a fixed
+    // slot more than once. Reject any illegal final inversion.
+    const positions=new Map(order.map((r,i)=>[r.id,i]));
+    for (let j=1;j<rows.length;j++) for (let i=0;i<j;i++)
+      if (positions.get(rows[j].id)<positions.get(rows[i].id) && !canPass(rows[j],rows[i]))
+        throw Error('The proposed order exceeds the request-time limit. Queue unchanged.');
+    const history=performances.slice(-10).map(titleKey);
+    const trail=history.map(title=>({title,fixed:true}));
+    const conflict=order.find(row=>{
+      const title=titleKey(row), fixed=locked(row,choices);
+      const invalid=blockedTitle(trail,title,fixed);
+      trail.push({title,fixed});
+      return invalid;
+    });
+    if (conflict || order.some((row,i)=>i>0 && singerKey(row)===singerKey(order[i-1]))) {
+      try {
+        return separateRepeats(rows,order,choices,canPass,firstAllowed,history,conflict);
+      } catch (error) {
+        if (!error.message.startsWith('Queue unchanged.')) throw error;
+        return bestPartial(rows,goal,choices,canPass,firstAllowed,performances);
+      }
+    }
+    return order.map(r=>r.id);
+  }
+  function clashes(rows,performances) {
+    const trail=performances.slice(-10).map((r,i)=>({title:titleKey(r),id:'h'+i}));
+    const failures=new Map();
+    let previous;
+    for (const row of rows) {
+      const key=titleKey(row);
+      for (const [i,p] of trail.entries()) {
+        if (key && p.title===key)
+          failures.set('title:'+pairKey(p.id,row.id),11-(trail.length-i));
+      }
+      if (previous && singerKey(previous)===singerKey(row))
+        failures.set('singer:'+pairKey(previous.id,row.id),1);
+      trail.push({title:key,id:row.id});
+      if (trail.length>10) trail.shift();
+      previous=row;
+    }
+    return failures;
+  }
+  function pairKey(a,b) {return [String(a),String(b)].sort().join('/');}
+  function bestPartial(rows,goal,choices,canPass,firstAllowed,performances) {
+    const allowed=clashes(rows,performances);
+    const rank=new Map(goal.map((id,i)=>[id,i]));
+    const original=new Map(rows.map((r,i)=>[r.id,i]));
+    let order=[...rows];
+    function score(candidate) {
+      const failures=clashes(candidate,performances);
+      let penalty=0, distance=0;
+      for (const [key,value] of failures) {
+        if (!allowed.has(key) || value>allowed.get(key)) return Infinity;
+        penalty+=value;
+      }
+      for(let i=0;i<candidate.length;i++){
+        const up=candidate[i];
+        if(i<firstAllowed.get(up.id)) return Infinity;
+        distance+=Math.abs(i-rank.get(up.id));
+        for(let j=i+1;j<candidate.length;j++)
+          if(original.get(up.id)>original.get(candidate[j].id) && !canPass(up,candidate[j])) return Infinity;
+      }
+      return penalty*(rows.length*rows.length+1)+distance;
+    }
+    let best=score(order);
+    const free=rows.flatMap((r,i)=>locked(r,choices)?[]:[i]);
+    let checked=0;
+    for (;;) {
+      let next=order;
+      for(let a=0;a<free.length;a++) for(let b=a+1;b<free.length;b++){
+        if(++checked>12000) return next.map(r=>r.id);
+        const candidate=order.slice(), i=free[a],j=free[b];
+        [candidate[i],candidate[j]]=[candidate[j],candidate[i]];
+        const cost=score(candidate);
+        if(cost<best){best=cost;next=candidate;}
+      }
+      if(next===order) return order.map(r=>r.id);
+      order=next;
+    }
+  }
+  function blockedTitle(trail,title,fixed) {
+    return title && trail.slice(-10).some(prior=>prior.title===title && !(fixed && prior.fixed));
+  }
+  function separateRepeats(rows,preferred,choices,canPass,firstAllowed,history,conflict) {
+    const singers=rows.map(singerKey);
+    const remaining=new Map();
+    for (const n of singers) remaining.set(n,(remaining.get(n)||0)+1);
+    const missing=rows.filter(row=>!Number.isFinite(requestTime(row)));
+    const titles=rows.map(titleKey), played=history.map(title=>({title,fixed:true}));
+    const impossible=conflict ? 'Queue unchanged. Could not fit ten intervening songs for '+conflict.song+' while keeping the protected slots and request limits.' : missing.length
+      ? 'Queue unchanged. Original submission time missing for '+missing.map(row=>row.singer+' — '+row.song).slice(0,3).join(', ')+'. Those requests cannot be crossed.'
+      : 'Queue unchanged. Consecutive songs cannot be separated within the current shuffle rules.';
+    if ([...remaining.values()].some(count=>count>Math.ceil(rows.length/2))) throw Error(impossible);
+    // An earlier request must be placed first whenever a later request cannot pass it.
+    const prerequisites=rows.map((later,j)=>rows.slice(0,j).flatMap((earlier,i)=>
+      canPass(later,earlier)?[]:[i]));
+    // Reject an impossible title window before exploring permutations.
+    for (const key of new Set(titles.filter(Boolean))) {
+      const copies=rows.flatMap((row,i)=>titles[i]===key?[i]:[]);
+      if (copies.some(i=>locked(rows[i],choices))) continue;
+      const lastHistory=history.lastIndexOf(key);
+      const earliest=Math.max(lastHistory<0?0:lastHistory-history.length+11,
+        Math.min(...copies.map(i=>Math.max(prerequisites[i].length,firstAllowed.get(rows[i].id)))));
+      if (earliest+(copies.length-1)*11>=rows.length)
+        throw Error('Queue unchanged. '+rows[copies[0]].song+' needs ten intervening songs between performances; there are too few eligible slots.');
+    }
+    const indices=new Map(rows.map((row,i)=>[row.id,i]));
+    const priority=preferred.map(row=>indices.get(row.id));
+    const fixed=rows.map(row=>locked(row,choices));
+    const used=new Set(), result=[];
+    let attempts=0;
+    function place(slot,previous) {
+      if (slot===rows.length) return true;
+      if (++attempts>25000) throw Error('Queue unchanged. Shuffle search reached its limit before finding a legal separation.');
+      const left=rows.length-slot;
+      for (const [singer,count] of remaining)
+        if (count>Math.floor((left+(singer===previous?0:1))/2)) return false;
+      for (const i of (fixed[slot]?[slot]:priority)) {
+        if (slot<firstAllowed.get(rows[i].id) || used.has(i) || (fixed[i] && i!==slot) || singers[i]===previous ||
+            prerequisites[i].some(p=>!used.has(p))) continue;
+        if (blockedTitle(played,titles[i],fixed[i])) continue;
+        if (fixed[slot+1] && singers[i]===singers[slot+1]) continue;
+        played.push({title:titles[i],fixed:fixed[i]});used.add(i);result.push(rows[i].id);
+        remaining.set(singers[i],remaining.get(singers[i])-1);
+        if (place(slot+1,singers[i])) return true;
+        remaining.set(singers[i],remaining.get(singers[i])+1);
+        used.delete(i);result.pop();played.pop();
+      }
+      return false;
+    }
+    if (!place(0,null)) throw Error(impossible);
+    return result;
+  }
+  function plan(waiting, performances, choices, latest, firstTurns=false) {
+    const turns = new Map(), groups = new Map();
+    let previous = '';
+    const count = n => turns.get(n) || 0;
+    for (const row of performances) {
+      previous = singerKey(row);
+      turns.set(previous,count(previous)+1);
+    }
+    const booked = row => Number.isFinite(requestTime(row)) ? requestTime(row) : Infinity;
+    const byTime = (a,b) => booked(a)-booked(b) || a.id-b.id;
+    for (const row of [...waiting].sort(byTime)) {
+      if (locked(row,choices)) continue;
+      const n=singerKey(row);
+      if (!groups.has(n)) groups.set(n,[]);
+      groups.get(n).push(row);
+    }
+    return waiting.map(slot => {
+      let row=slot;
+      if (!locked(slot,choices)) {
+        const score=n=>Math.max(0,100-25*count(n))+bookingBonus(requestTime(groups.get(n)[0]),latest);
+        const n=[...groups.keys()].sort((a,b) => (firstTurns ? Number(count(a)>0)-Number(count(b)>0) : 0) || score(b)-score(a) ||
+          Number(a===previous)-Number(b===previous) || byTime(groups.get(a)[0],groups.get(b)[0]))[0];
+        const group=groups.get(n);
+        row=group.shift();
+        if (!group.length) groups.delete(n);
+      }
+      previous=singerKey(row);
+      turns.set(previous,count(previous)+1);
+      return row.id;
+    });
+  }
+  // Allocate all appearances of a singer together. A later repeat therefore
+  // reserves space even when many first-time singers are still waiting.
+  function spread(waiting, fairIds, choices, lastSinger) {
+    const byId = new Map(waiting.map(row=>[row.id,row]));
+    const fair = fairIds.map(id=>byId.get(id));
+    const slots = waiting.map(row=>locked(row,choices)?row:null);
+    const groups = new Map();
+    fair.forEach((row,i)=>{
+      const n=singerKey(row);
+      if (!groups.has(n)) groups.set(n,[]);
+      groups.get(n).push(i);
+    });
+    const repeated=[...groups].filter(([,indices])=>indices.length>1)
+      .sort((a,b)=>b[1].length-a[1].length || a[1][0]-b[1][0]);
+    const better=(a,b)=>!b || a.adj<b.adj || (a.adj===b.adj &&
+      (a.cost<b.cost || (a.cost===b.cost && a.move<b.move)));
+    for (const [n,indices] of repeated) {
+      const target=Math.max(2,Math.round(waiting.length/indices.length));
+      const available=[],required=new Set();
+      slots.forEach((row,i)=>{
+        if (!row || singerKey(row)===n) available.push(i);
+        if (row && singerKey(row)===n) required.add(i);
+      });
+      const movable=indices.map(i=>fair[i]).filter(row=>!locked(row,choices));
+      if (!movable.length) continue;
+      let selected;
+      if (indices.length===available.length) {
+        selected=available;
+      } else {
+        let prior=new Map([[-1,{adj:0,cost:0,move:0,parent:null}]]);
+        for (let turn=0;turn<indices.length;turn++) {
+          const next=new Map();
+          let lastRequired=-1;
+          for (let j=0;j<available.length;j++) {
+            const i=available[j];
+            if (j>=turn && available.length-j>=indices.length-turn) {
+              let best=null;
+              for (const [p,score] of prior) {
+                if (p>=i) break;
+                if (p<lastRequired) continue;
+                const gap=i-p;
+                const candidate={
+                  pos:i,parent:score,
+                  adj:score.adj+Number(gap===1 && (turn>0 || n===lastSinger)),
+                  cost:score.cost+(turn===0?0:(gap-target)**2),
+                  move:score.move+Math.abs(i-indices[turn])
+                };
+                if (better(candidate,best)) best=candidate;
+              }
+              if (best) next.set(i,best);
+            }
+            if (required.has(i)) lastRequired=i;
+          }
+          prior=next;
+        }
+        const lastRequired=required.size?Math.max(...required):-1;
+        let best=null;
+        for (const [i,x] of prior) if (i>=lastRequired && better(x,best)) best=x;
+        if (!best) throw Error('Unable to place all locked songs. The queue has not been changed.');
+        selected=[];
+        for (let node=best;node.parent;node=node.parent) selected.push(node.pos);
+        selected.reverse();
+      }
+      let j=0;
+      for (const i of selected) if (!slots[i]) slots[i]=movable[j++];
+    }
+    const singles=fair.filter(row=>groups.get(singerKey(row)).length===1 && !locked(row,choices));
+    let j=0;
+    return slots.map(row=>(row || singles[j++]).id);
+  }
+  async function withQueue(work) {
+    if (busy) return;
+    busy=true;
+    shuffle.disabled=true; undo.disabled=true;
+    try { await work(); }
+    catch (e) { message.textContent=e.message; }
+    finally { busy=false; shuffle.disabled=false; if (activeShow!=null) updateUndo(activeShow); }
+  }
+  async function setLock(button,entry) {
+    const s=await state(), show=s.show.id;
+    const row=s.waiting.find(e=>identify(e)===identify(entry) && e.show_id===entry.show_id);
+    if (!row) throw Error('That song has left this queue. Refresh the MC page.');
+    const choices=overrides(show), id=identify(row), wanted=!locked(row,choices);
+    if (serverLocks) {
+      try {
+        await post({action:'priority_lock',show_id:show,id:row.id,locked:wanted});
+        const saved=await state();
+        const updated=saved.waiting.find(e=>identify(e)===id);
+        if (saved.show.id!==show || !updated || Boolean(updated.shuffle_locked)!==wanted)
+          throw Error('The show PC did not confirm the slot lock.');
+        delete choices[id];
+        localStorage.setItem(key(show),JSON.stringify(choices));
+        draw(button,updated,choices);
+        message.textContent=wanted?'Slot locked for shuffling.':'Slot unlocked.';
+        if (typeof refresh==='function') await refresh();
+        return;
+      } catch (e) {
+        if (e.status!==400 || !/^unknown action\.?$/i.test(e.message.trim())) throw e;
+        serverLocks=false;
+      }
+    }
+    choices[id]=wanted;
+    localStorage.setItem(key(show),JSON.stringify(choices));
+    draw(button,row,overrides(show));
+    message.textContent=wanted?'Slot locked for shuffles from this MC browser.':'Slot unlocked in this MC browser.';
+    if (typeof refresh==='function') await refresh();
+  }
+  const renderedEntries=new WeakMap();
+  let queue;
+  let snapshot;
+  let paintPending=false;
+  function scheduleFlagPaint() {
+    if (!queue || paintPending) return;
+    paintPending=true;
+    requestAnimationFrame(()=>{
+      paintPending=false;
+      paintQueueFlags();
+    });
+  }
+  window.updateGuestPriorityFlags = state => {
+    snapshot=state;
+    scheduleFlagPaint();
+  };
+  function paintQueueFlags() {
+    const lines=[];
+    for (const strip of queue.children) {
+      const detail=strip.querySelector('.detail') || strip;
+      const rendered=renderedEntries.get(strip);
+      const singer=rendered?.singer || detail.querySelector('b,strong')?.textContent;
+      const song=rendered?.song || detail.querySelector('small')?.textContent;
+      if (!singer || !song) continue;
+      lines.push({detail,strip,id:lines.length,singer,song,priority_singer:rendered?.priority_singer,
+        flags:new Set()});
+    }
+    const completed=(snapshot?.completed || []).slice(0,10).reverse();
+    const history=[...completed,...(snapshot?.performing || [])];
+    for (const key of clashes(lines,history).keys()) {
+      const [rule,pair]=key.split(':');
+      const flag=rule==='title'?'Duplicate within 10':'Consecutive singer';
+      for (const id of pair.split('/')) if (lines[id]) lines[id].flags.add(flag);
+    }
+    for (const line of lines) {
+      const text=[...line.flags].join(' · ');
+      const old=line.strip.querySelector('[data-queue-conflict]');
+      if (old?.textContent===text) continue;
+      old?.remove();
+      if (!text) continue;
+      const label=document.createElement('span');
+      label.dataset.queueConflict='';
+      label.className='shuffle-flag';
+      label.textContent=text;
+      line.detail.append(label);
+    }
+  }
+  function observeQueue() {
+    queue=document.getElementById('queue');
+    if (!queue) return;
+    // Undo, manual moves and polling all redraw the same queue.
+    new MutationObserver(scheduleFlagPaint).observe(queue,{childList:true,subtree:true});
+    scheduleFlagPaint();
+  }
+  if (document.readyState==='loading') document.addEventListener('DOMContentLoaded',observeQueue,{once:true});
+  else observeQueue();
+  window.addGuestPriorityLock = (row,entry) => {
+    updateUndo(entry.show_id);
+    renderedEntries.set(row,entry);
+    const actions=row.querySelector('.actions') || row;
+    if (actions.querySelector('[data-priority-lock]')) return;
+    const button=document.createElement('button');
+    button.type='button';
+    button.dataset.priorityLock='';
+    draw(button,entry,overrides(entry.show_id));
+    button.onclick=event=>{event.stopPropagation();return withQueue(()=>setLock(button,entry));};
+    const stage=[...actions.querySelectorAll('button')].find(b=>b.textContent.trim().toLowerCase()==='on stage');
+    actions.insertBefore(button,stage || null);
+  };
+  function version(s) {
+    return JSON.stringify([s.show.id,s.waiting.map(e=>[identify(e),e.shuffle_locked,e.booking_created]),s.performing.map(e=>e.id)]);
+  }
+  shuffle.onclick=()=>withQueue(async()=>{
+    const before=await state(), show=before.show.id;
+    if (before.waiting.length<2) {message.textContent='Fewer than two songs are waiting.';return;}
+    const history=await read('/api/shows/detail?id='+encodeURIComponent(show));
+    const current=await state();
+    if (version(before)!==version(current) || history.show.id!==show) throw Error('Queue changed. Press shuffle again.');
+    completeShuffleState(current,history.performances);
+    const choices=shuffleLocks(current.waiting,show,history.performances);
+    const latest=timing(current)[1];
+    const bounds=timing(current);
+    if (bounds.length===2) {
+      const describe=ms=>Number((ms/3600000).toFixed(3))+' h';
+      const span=bounds[1]-bounds[0];
+      box.querySelector('[data-span]').textContent='Request span '+describe(span)+' · 25% '+describe(span/4)+' · 50% '+describe(span/2);
+    }
+    const boundary=recentGroup(current.waiting,bounds);
+    let goal;
+    if (boundary!==null) {
+      const earlier=current.waiting.slice(0,boundary);
+      const recent=current.waiting.slice(boundary);
+      const fair=plan(recent,[...history.performances,...earlier],choices,latest,true);
+      goal=[...earlier.map(row=>row.id),...fair];
+    } else {
+      const fair=plan(current.waiting,history.performances,choices,latest);
+      const last=history.performances[history.performances.length-1];
+      goal=spread(current.waiting,fair,choices,last?singerKey(last):'');
+    }
+    const ids=boundedOrder(current,goal,choices,history.performances);
+    if (current.waiting.some((row,i)=>locked(row,choices) && ids[i]!==row.id))
+      throw Error('Shuffle would move a protected slot. Queue unchanged.');
+    activeShow=show;
+    const moved=ids.filter((id,i)=>current.waiting[i].id!==id).length;
+    if (!moved) {message.textContent='Queue unchanged.';return;}
+    const beforeIds=current.waiting.map(e=>e.id);
+    const rows=new Map(current.waiting.map(e=>[e.id,identify(e)]));
+    const record={before:beforeIds,after:ids.map(id=>rows.get(id)),stage:current.performing.map(identify)};
+    // Keep the previous usable undo if this request fails before it commits.
+    const prior=undoData(show).find(r=>JSON.stringify(r.after)===JSON.stringify(current.waiting.map(identify)));
+    localStorage.setItem(undoKey(show),JSON.stringify(prior?[record,prior]:[record]));
+    await post({action:'reorder',ids,show_id:show,priority_expected:beforeIds,priority_time_check:true});
+    const saved=await state();
+    if (saved.show.id!==show || JSON.stringify(saved.waiting.map(e=>e.id))!==JSON.stringify(ids))
+      throw Error('The saved queue differs from the requested order. Refresh and check before shuffling again.');
+    localStorage.setItem(undoKey(show),JSON.stringify([record]));
+    if (typeof refresh==='function') await refresh();
+    message.textContent=moved+' queue positions changed and verified.';
+  });
+  undo.onclick=()=>withQueue(async()=>{
+    const current=await state(), show=current.show.id;
+    activeShow=show;
+    const fingerprint=JSON.stringify(current.waiting.map(identify));
+    const stage=JSON.stringify(current.performing.map(identify));
+    const record=undoData(show).find(r=>JSON.stringify(r.after)===fingerprint && JSON.stringify(r.stage)===stage);
+    if (!record) throw Error('Queue has changed since the last shuffle. Undo was not applied.');
+    if (current.waiting[0]?.id!==record.before[0]) throw Error('Undo would change the next singer. Queue unchanged.');
+    const choices=overrides(show);
+    if (current.waiting.some((row,i)=>locked(row,choices) && row.id!==record.before[i]))
+      throw Error('Undo would move a newly locked slot. Unlock it first.');
+    await post({action:'reorder',ids:record.before,show_id:show,priority_expected:current.waiting.map(row=>row.id)});
+    const saved=await state();
+    if (saved.show.id!==show || JSON.stringify(saved.waiting.map(row=>row.id))!==JSON.stringify(record.before))
+      throw Error('The show PC did not confirm the restored order.');
+    localStorage.removeItem(undoKey(show));
+    if (typeof refresh==='function') await refresh();
+    message.textContent='Previous queue order restored and verified.';
+  });
+})();
+</script>
+<!-- guest priority end --><div id="queue"></div></section><section class="panel"><button onclick="document.getElementById('completed').classList.toggle('hidden')">▾ Completed performances <span id="completedCount"></span></button><div id="completed" class="completed"></div></section></div><div><section class="panel"><h2>Add singer</h2><form id="add"><label>Singer name</label><input id="singer" maxlength="100" required placeholder="Enter singer name"><label>Song or announcement</label><div class="field-row"><input id="song" maxlength="250" autocomplete="off" required placeholder="Search song or enter free text"><button type="button" onclick="openCatalog('song')">View list</button></div><div id="suggestions"></div><p class="note">Free-text entries such as “Band on Break” are supported.</p><button class="primary wide" type="submit">+ Add to queue</button></form><div class="msg" id="msg"></div></section><section class="panel"><div class="row between"><h2>Guest requests</h2><span class="pill" id="requestCount"></span></div><div id="requests"></div><p id="noPendingRequests" class="muted">No pending requests.</p><details id="resolvedDetails" hidden><summary>Reviewed requests</summary><div id="resolvedRequests"></div></details></section><section class="panel"><h2>Public guest page routing</h2><p class="note">This controls whether the public guest page is shown. It does not open or close song requests.</p><div class="row"><button type="button" onclick="setRoutingMode('auto')">AUTO · Calendar</button><button type="button" onclick="setRoutingMode('live')">FORCE LIVE</button><button type="button" onclick="setRoutingMode('holding')">FORCE HOLDING</button></div><p class="pill" id="routingStatus">Checking Cloudflare routing…</p><p class="note" id="routingDetails"></p></section><section class="panel"><h2>Kiosk &amp; crowd request control</h2><p id="crowdControlStatus" class="pill">Checking request status…</p><div class="row"><button onclick="lockKiosk()">🔒 Lock kiosk &amp; close crowd requests</button><button onclick="unlockKiosk()">🔓 Unlock kiosk &amp; reopen requests</button></div><p class="note">MC login controls both locking and unlocking. Locking ends kiosk sessions and stops all guest and kiosk requests. Reopening requests does not bypass kiosk device login.</p></section><section class="panel"><h2>Show tools</h2><p class="pill">Current show code: <strong id="mcShowCode">----</strong></p><div class="row"><button onclick="changeCode(true)">Generate new code</button><button onclick="changeCode(false)">Enter code manually</button></div><p class="pill" id="activeShow">Active show</p><div class="row"><button class="primary" onclick="newShow()">+ New Show (archive current)</button><button onclick="loadShows()">Refresh archives</button></div><div id="showArchives"></div><div id="showDetails"></div><button class="danger" onclick="clearQueue()">Clear visible show queue</button><p class="note">This prototype stores the queue locally on the host PC. MC login is required. Use Cloudflare Access as an additional gate for remote use.</p></section></div></div></main><div id="catalogOverlay" class="catalog-overlay hidden"></div><div id="editOverlay" class="catalog-overlay hidden"><div class="catalog-dialog" role="dialog" aria-modal="true" aria-label="Edit singer"><div class="row between"><h2>Edit singer</h2><button type="button" onclick="closeEdit()">✕ Close</button></div><form id="editForm"><input type="hidden" id="editId"><label>Singer name</label><input id="editSinger" maxlength="100" required><label>Song / announcement</label><div class="field-row"><input id="editSong" maxlength="250" required autocomplete="off" placeholder="Type to search or enter free text"><button type="button" onclick="openCatalog('editSong')">View list</button></div><div id="editSuggestions"></div><div class="row"><button class="primary" type="submit">Save changes</button><button type="button" onclick="closeEdit()">Cancel</button></div></form></div></div><style>
+#newGuestRequest{color:#69f492;font-size:1.6em;animation:request-flash 1s ease-in-out infinite}
+@keyframes request-flash{50%{opacity:.35}}
+@media(prefers-reduced-motion:reduce){#newGuestRequest{animation:none}}
+.guest-message-row{flex-wrap:wrap}.guest-message-row input{flex:1 1 14em;min-width:0}
+</style><script src="/static/mc_requests_v20.js?v=21"></script><script src="/static/common.js"></script><script src="/static/catalog.js"></script><script>
+
+
+
+
+let obsPreviewScene=null,obsPreviewTimer=null,obsPreviewBusy=false,obsProgramScene=null;
+function toggleDirectPreview(){
+ const layout=document.getElementById('directLayout'),box=document.getElementById('directPreviewBox'),button=document.getElementById('directPreviewToggle');
+ const hidden=!box.hidden;box.hidden=hidden;layout.classList.toggle('preview-hidden',hidden);
+ button.textContent=hidden?'Show preview':'Hide preview';button.setAttribute('aria-expanded',String(!hidden));
+}
+function updateOBSPreviewTitle(){if(!obsPreviewScene)return;document.getElementById('obsPreviewTitle').textContent=obsPreviewScene+(obsPreviewScene===obsProgramScene?' — LIVE':' — PREVIEW')}
+function closeOBSPreview(){obsPreviewScene=null;if(obsPreviewTimer){clearInterval(obsPreviewTimer);obsPreviewTimer=null}document.getElementById('obsPreviewPanel').classList.add('hidden');document.querySelectorAll('#obsPreviewButtons button').forEach(b=>{b.classList.remove('obs-preview-selected');b.setAttribute('aria-pressed','false')})}
+function toggleOBSPreview(scene){if(obsPreviewScene===scene){closeOBSPreview();return}obsPreviewScene=scene;document.getElementById('obsPreviewPanel').classList.remove('hidden');updateOBSPreviewTitle();document.getElementById('obsPreviewMessage').textContent='Loading preview…';document.querySelectorAll('#obsPreviewButtons button').forEach(b=>{b.classList.toggle('obs-preview-selected',b.dataset.scene===scene);b.setAttribute('aria-pressed',String(b.dataset.scene===scene))});if(obsPreviewTimer)clearInterval(obsPreviewTimer);updateOBSPreview();obsPreviewTimer=setInterval(updateOBSPreview,2000)}
+async function updateOBSPreview(){if(!obsPreviewScene||obsPreviewBusy||document.hidden)return;obsPreviewBusy=true;const scene=obsPreviewScene;try{const r=await fetch('/api/obs/preview?scene='+encodeURIComponent(scene),{cache:'no-store'});if(!r.ok){let j=await r.json().catch(()=>({}));throw Error(j.error||'Preview unavailable')}const blob=await r.blob();if(obsPreviewScene!==scene)return;const url=URL.createObjectURL(blob),img=document.getElementById('obsPreviewImage');const previous=img.dataset.blobUrl;img.src=url;img.dataset.blobUrl=url;if(previous)URL.revokeObjectURL(previous);document.getElementById('obsPreviewMessage').textContent='Snapshot refreshes every 2 seconds; Program unchanged.'}catch(e){if(obsPreviewScene===scene)document.getElementById('obsPreviewMessage').textContent='Preview unavailable: '+e.message}finally{obsPreviewBusy=false}}
+async function refreshOBS(){try{
+ const display=await window.bandaokeDirectOutput.load();
+ document.querySelector('.obs-topbar').hidden=!display.obs;
+ document.getElementById('directControls').hidden=display.obs;
+ const preview=document.getElementById('directPreview');
+ if(display.obs){if(preview.hasAttribute('src'))preview.removeAttribute('src')}
+ else {
+  const source=window.bandaokeDisplayPages[display.selected];
+  if(source&&preview.getAttribute('src')!==source)preview.src=source;
+ }
+ for(const button of document.querySelectorAll('[data-output]'))button.setAttribute('aria-pressed',String(button.dataset.output===display.selected));
+ if(!display.obs){if(obsPreviewScene)closeOBSPreview();return}
+ const r=await fetch('/api/obs/status',{cache:'no-store'});const j=await r.json();if(!r.ok)throw Error(j.error||'Disconnected');obsProgramScene=j.scene;updateOBSPreviewTitle();document.getElementById('obsStatus').textContent='OBS connected — Program: '+j.scene;document.querySelectorAll('#obsSceneButtons button').forEach(b=>{b.classList.toggle('obs-live',b.dataset.scene===j.scene);b.setAttribute('aria-pressed',String(b.dataset.scene===j.scene));b.disabled=false})}catch(e){obsProgramScene=null;updateOBSPreviewTitle();document.getElementById('obsStatus').textContent='OBS unavailable: '+e.message;document.querySelectorAll('#obsSceneButtons button').forEach(b=>{b.disabled=true;b.classList.remove('obs-live');b.setAttribute('aria-pressed','false')})}}
+async function selectOBS(scene){try{const r=await fetch('/api/obs/scene',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({scene})});const j=await r.json();if(!r.ok)throw Error(j.error||'OBS scene change failed');await refreshOBS()}catch(e){document.getElementById('obsStatus').textContent='OBS error: '+e.message}}
+const actionButton=(label,fn,cls='')=>{const b=document.createElement('button');b.textContent=label;b.className=cls;b.onclick=fn;return b};
+const detail=x=>`<div class="detail"><b>${esc(x.singer)}</b><small>${esc(x.song)}</small></div>`;
+let draggingId=null;let waitingIds=[];
+// Touch support for iPad/iPhone: HTML5 native drag-and-drop is unreliable on iOS.
+let touchReorder=null;
+function clearTouchReorder(){
+  document.querySelectorAll('.item.dragging,.item.drop-target').forEach(el=>el.classList.remove('dragging','drop-target'));
+  touchReorder=null;
+}
+function installTouchReorder(handle,row,id){
+  handle.addEventListener('touchstart',event=>{
+    if(event.touches.length!==1)return;
+    const t=event.touches[0];
+    touchReorder={id,startX:t.clientX,startY:t.clientY,targetId:id,moved:false};
+  },{passive:true});
+  handle.addEventListener('touchmove',event=>{
+    if(!touchReorder||event.touches.length!==1)return;
+    const t=event.touches[0];
+    if(Math.abs(t.clientY-touchReorder.startY)>8||Math.abs(t.clientX-touchReorder.startX)>8)touchReorder.moved=true;
+    if(!touchReorder.moved)return;
+    event.preventDefault(); // Prevent page scroll only while dragging the handle.
+    row.classList.add('dragging');
+    document.querySelectorAll('.item.drop-target').forEach(el=>el.classList.remove('drop-target'));
+    const target=document.elementFromPoint(t.clientX,t.clientY)?.closest('#queue .item');
+    if(target){target.classList.add('drop-target');touchReorder.targetId=target.dataset.id;}
+  },{passive:false});
+  handle.addEventListener('touchend',async event=>{
+    const drag=touchReorder;
+    if(!drag)return;
+    if(drag.moved)event.preventDefault();
+    clearTouchReorder();
+    if(!drag.moved||String(drag.id)===String(drag.targetId))return;
+    const ids=[...waitingIds];
+    const from=ids.findIndex(id=>String(id)===String(drag.id));
+    const to=ids.findIndex(id=>String(id)===String(drag.targetId));
+    if(from<0||to<0)return;
+    ids.splice(from,1);ids.splice(to,0,drag.id);
+    await run('reorder',{ids});
+  },{passive:false});
+  handle.addEventListener('touchcancel',clearTouchReorder,{passive:true});
+}
+
+function entry(x,i){const e=document.createElement('div');e.className='item';e.draggable=true;e.dataset.id=x.id;
+e.addEventListener('dragstart',event=>{draggingId=x.id;e.classList.add('dragging');event.dataTransfer.effectAllowed='move'});
+e.addEventListener('dragend',()=>{e.classList.remove('dragging');document.querySelectorAll('.drop-target').forEach(x=>x.classList.remove('drop-target'))});
+e.addEventListener('dragover',event=>{event.preventDefault();e.classList.add('drop-target')});
+e.addEventListener('dragleave',()=>e.classList.remove('drop-target'));
+e.addEventListener('drop',async event=>{event.preventDefault();e.classList.remove('drop-target');if(!draggingId||draggingId===x.id)return;const ids=[...waitingIds];const from=ids.indexOf(draggingId),to=ids.indexOf(x.id);if(from<0||to<0)return;ids.splice(from,1);ids.splice(to,0,draggingId);draggingId=null;await run('reorder',{ids})});e.innerHTML=`<span class="draghandle" title="Drag to reorder">☰</span><span class="num">${i+1}</span>${detail(x)}`;const a=document.createElement('div');a.className='actions';a.append(actionButton('↑',()=>run('move',{id:x.id,direction:-1})),actionButton('↓',()=>run('move',{id:x.id,direction:1})),actionButton('On Stage',()=>run('start',{id:x.id})),actionButton('Edit',()=>edit(x)),actionButton('✕',()=>{if(confirm('Remove '+x.singer+'?'))run('delete',{id:x.id})}));addGuestMessageButton(a,x);e.append(a);installTouchReorder(e.querySelector('.draghandle'),e,x.id);window.addGuestPriorityLock(e,x);return e}
+function edit(x){document.getElementById('editId').value=x.id;document.getElementById('editSinger').value=x.singer;document.getElementById('editSong').value=x.song;document.getElementById('editOverlay').classList.remove('hidden');document.getElementById('editSinger').focus()}
+function closeEdit(){document.getElementById('editOverlay').classList.add('hidden')}
+document.getElementById('editForm').onsubmit=async e=>{e.preventDefault();await run('edit',{id:Number(document.getElementById('editId').value),singer:document.getElementById('editSinger').value,song:document.getElementById('editSong').value});closeEdit()};
+document.getElementById('editOverlay').addEventListener('click',e=>{if(e.target.id==='editOverlay')closeEdit()});
+let requestRefresh=0;
+async function refresh(){const ticket=++requestRefresh;try{const s=await state();if(ticket!==requestRefresh)return;window.updateMCStage95?.(s.performing[0]);renderGuestRequests(s);document.getElementById('mcShowCode').textContent=s.show_code||'----';document.getElementById('activeShow').textContent='Show #'+s.show.id+' — '+s.show.name;document.getElementById('crowdControlStatus').textContent=s.kiosk_locked?'CLOSED — crowd requests disabled':'OPEN — crowd requests enabled';document.getElementById('count').textContent=s.waiting.length+' waiting';document.getElementById('completedCount').textContent='('+s.completed.length+')';document.getElementById('requestCount').textContent=s.requests.length;document.getElementById('startButton').disabled=!!s.performing.length||!s.waiting.length;const p=document.getElementById('performer');p.replaceChildren();document.body.classList.toggle('choose-singer', !s.performing.length);
+ const actions=document.getElementById('performerActions');actions.replaceChildren();if(s.performing.length){const x=s.performing[0];p.innerHTML=detail(x);actions.append(actionButton('✓ Complete performance',()=>run('complete'),'gold'),actionButton('↩ Return to waiting',()=>run('return_waiting')));addGuestMessageButton(actions,x)}else p.innerHTML='<p class="muted">No one currently performing.</p>';waitingIds=s.waiting.map(x=>x.id);const q=document.getElementById('queue');q.replaceChildren();window.updateGuestPriorityFlags(s);s.waiting.forEach((x,i)=>q.append(entry(x,i)));const c=document.getElementById('completed');c.replaceChildren();s.completed.forEach(x=>{const e=document.createElement('div');e.className='item';e.innerHTML=detail(x);e.append(actionButton('Restore',()=>run('restore',{id:x.id})));c.append(e)});}catch(e){if(e.message!=='MC login required')message('Connection lost: '+e.message)}}
+function clearQueue(){if(confirm('Clear ALL singers, history and requests? This cannot be undone.'))run('clear',{confirm:'CLEAR'})}
+document.getElementById('add').onsubmit=async e=>{e.preventDefault();try{await api('add',{singer:document.getElementById('singer').value,song:document.getElementById('song').value});document.getElementById('add').reset();document.getElementById('suggestions').replaceChildren();message('Singer added');refresh()}catch(e){message(e.message)}};async function showPost(action,extra={}){const r=await fetch('/api/shows/action',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,confirm:'CONFIRM',...extra})});const j=await r.json();if(!r.ok)throw Error(j.error);return j}
+async function changeCode(generate){let code='';if(!generate){code=prompt('Enter four-digit show code:');if(code===null)return;if(!/^\d{4}$/.test(code)){alert('Enter exactly four digits');return}}if(!confirm('Change the show code? Guests will need the new code to submit requests.'))return;try{const r=await fetch('/api/settings',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(generate?{generate_show_code:true}:{show_code:code})});const j=await r.json();if(!r.ok)throw Error(j.error);await refresh();message('Show code updated')}catch(e){message(e.message)}}async function newShow(){const name=prompt('Name the new show (current show will be archived):','Show '+new Date().toLocaleDateString());if(name===null)return;if(!confirm('Archive the current show and start a new empty show? This will retain its history.'))return;try{await showPost('new',{name});message('Previous show archived; new show started');await refresh();await loadShows()}catch(e){message(e.message)}}
+async function restoreShow(id,name){if(!confirm('Archive the current show and restore "'+name+'" as the active show?'))return;try{await showPost('restore',{id});message('Show restored');await refresh();await loadShows()}catch(e){message(e.message)}}
+async function loadShows(){try{const r=await fetch('/api/shows');const a=await r.json();if(!r.ok)throw Error(a.error);const box=document.getElementById('showArchives');box.replaceChildren();a.forEach(x=>{const d=document.createElement('div');d.className='item';const label=document.createElement('span');label.textContent='#'+x.id+' '+x.name+' — '+x.performed+' performances, '+x.waiting+' waiting'+(x.active?' [ACTIVE]':' [ARCHIVED]');d.append(label);d.append(actionButton('View',()=>viewShow(x.id)));if(!x.active)d.append(actionButton('Restore',()=>restoreShow(x.id,x.name),'gold'));box.append(d)})}catch(e){message(e.message)}}
+async function viewShow(id){try{const r=await fetch('/api/shows/detail?id='+encodeURIComponent(id));const x=await r.json();if(!r.ok)throw Error(x.error);const el=document.getElementById('showDetails');el.replaceChildren();const h=document.createElement('h3');h.textContent=x.show.name+' — show #'+id;el.append(h);for(const [key,label] of [['performances','Performed'],['waiting','Waiting'],['performing','On stage'],['requests','Pending requests']]){const title=document.createElement('p');title.textContent=label+': '+x[key].length;el.append(title);x[key].forEach(v=>{const row=document.createElement('div');row.className='note';row.textContent=v.singer+' — '+v.song+(v.started?' ('+v.started+')':'');el.append(row)})}}catch(e){message(e.message)}}
+async function lockKiosk(){try{const r=await fetch('/api/kiosk/lock',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});const j=await r.json();if(!r.ok)throw Error(j.error);message('Kiosk locked; crowd requests closed');refresh()}catch(e){message(e.message)}}
+async function unlockKiosk(){try{const r=await fetch('/api/kiosk/unlock',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});const j=await r.json();if(!r.ok)throw Error(j.error);message('Crowd requests reopened');refresh()}catch(e){message(e.message)}}
+
+async function logoutMC(){try{const r=await fetch('/api/mc/logout',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}',cache:'no-store'});if(!r.ok)throw Error('Logout failed (HTTP '+r.status+')');location.replace('/mc-login')}catch(e){alert('Could not log out: '+e.message)}}
+async function refreshRouting(){try{const r=await fetch('/api/routing/status',{cache:'no-store'});const j=await r.json();if(!r.ok)throw Error(j.error||'Cloudflare unavailable');document.getElementById('routingStatus').textContent='Mode: '+String(j.mode||'unknown').toUpperCase()+' · '+(j.live?'PUBLIC LIVE':'HOLDING');document.getElementById('routingDetails').textContent=j.reason||''}catch(e){document.getElementById('routingStatus').textContent='Routing status unavailable';document.getElementById('routingDetails').textContent=e.message}}
+async function setRoutingMode(mode){if(mode!=='auto'&&!confirm('Change the public guest page to '+mode.toUpperCase()+'?'))return;try{const r=await fetch('/api/routing/mode',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mode})});const j=await r.json();if(!r.ok)throw Error(j.error||'Cloudflare update failed');await refreshRouting()}catch(e){document.getElementById('routingDetails').textContent='Routing change failed: '+e.message}}
+async function startMC(){try{const r=await fetch('/api/mc/status',{cache:'no-store'});if(!r.ok)throw Error('MC status unavailable');const status=await r.json();if(!status.authenticated){location.replace('/mc-login');return}await refresh();await loadShows();initCatalog();songSearch('song','suggestions');songSearch('editSong','editSuggestions');setInterval(refresh,2000);await refreshOBS();setInterval(refreshOBS,3000);await refreshRouting();setInterval(refreshRouting,15000)}catch(e){message('Connection lost: '+e.message)}}
+startMC();
+</script><script defer src="/static/show_tools_v53.js?v=54"></script>
+<script src="/static/control_help95.js" defer></script>
+</html>
+<style id="operator-chat-style">.team-operator-chat{margin:12px 0;padding:10px;background:#171e31;color:#fafafa;border:1px solid #53617c;border-radius:8px}.team-operator-chat summary{cursor:pointer}.team-operator-chat form{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.team-operator-chat [data-text]{flex:1;min-width:140px}.team-operator-chat [data-log]{max-height:180px;overflow:auto}.chat-alert{color:#ff97ac}nav a[data-operator-route]{display:inline-block;margin:3px 6px;color:inherit}</style><script id="operator-team-chat-v7" data-role="mc" src="/static/team_chat_v13.js?v=53"></script><script src="/static/operator_workspace_tabs_v7.js"></script>
+<script src="/static/display_pages_v31.js"></script><script src="/static/display_switch_v24.js"></script><script src="/static/mc_show.js?v=95-native-stage"></script>
+<script>
+for(const button of document.querySelectorAll('[data-output]'))button.onclick=async()=>{
+ try{await window.bandaokeDirectOutput.save({selected:button.dataset.output,manual:true});await refreshOBS()}catch(error){message(error.message)}
+};
+document.getElementById('openDirectOutput').onclick=()=>{try{window.bandaokeDirectOutput.launch()}catch(error){message(error.message)}};
+</script>
+<!-- Bandaoke transport V13 -->
+
+<!-- Bandaoke MC update V20 -->
+
+<!-- Bandaoke MC update V21 -->
+
+<!-- Bandaoke workspace update V23 -->
+
+<!-- Bandaoke workspace update V24 -->
+
+<!-- Bandaoke workspace update V25 -->
+
+<!-- Bandaoke workspace update V26 -->
+
+<!-- Bandaoke workspace update V27 -->
+
+<!-- Bandaoke workspace update V28 -->
+
+<!-- Bandaoke workspace update V29 -->
+
+<!-- Bandaoke workspace update V30 -->
+
+<!-- Bandaoke workspace update V31 -->
+
+<!-- Bandaoke workspace update V32 -->
+
+<!-- Bandaoke workspace update V52 -->
+
+<!-- Bandaoke workspace update V53 -->
+
+<!-- Bandaoke workspace update V54 -->

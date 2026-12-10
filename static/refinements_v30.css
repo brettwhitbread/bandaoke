@@ -1,0 +1,54 @@
+#stagePrompts .alert-buttons {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr));
+  grid-auto-rows: 64px;
+}
+#stagePrompts .alert-buttons button {
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  margin: 0;
+  line-height: 1.08;
+  overflow-wrap: anywhere;
+}
+.custom-warning { position: relative; min-width: 0; }
+.custom-warning .custom-label {
+  position: absolute;
+  inset: 4px 2px auto;
+  color: #b5b0b5;
+  text-align: center;
+  font-size: .75rem;
+  pointer-events: none;
+}
+#stagePrompts #customStageAlert { padding: 17px 5px 4px; overflow: auto; }
+#editCustomWarning { margin-top: 6px; }
+#stagePrompts button.warning-active {
+  background: #187440;
+  color: white;
+  border-color: #71ff9b;
+  animation: warning-active-v30 .65s ease-in-out infinite alternate;
+}
+@keyframes warning-active-v30 {
+  to { background: #49f582; color: #072412; box-shadow: inset 0 0 0 2px #a4ffbd; }
+}
+#directPreviewBox #mcStageOverlay .rockstar-title { font-size: 12cqw; }
+#directPreviewBox #mcStageOverlay .rockstar-card { max-width: 100%; }
+#onStageActions { padding-block: 4.8px; }
+#onStageActions button { padding-block: 5.6px; }
+#mcPlayback fieldset { padding-block: 1.6px 4px; }
+
+body .out #songCaption, body .out #songGuest {
+  position: absolute;
+  inset: 33.33% 20% auto;
+  transform: translateY(-50%);
+  margin: 0;
+  padding: .18em .35em;
+  text-align: center;
+  background: #11192add;
+  color: white;
+  font: bold clamp(16px, 4vw, 76px) / 1.12 system-ui, sans-serif;
+  overflow-wrap: anywhere;
+}
+body .out #songGuest { top: 66.67%; }
+#songTitle, #songArtist { display: block; }
+#songArtist { color: #ff72d5; }
+.performing:has(> #onStageActions) { padding-block: 8px; }

@@ -1,0 +1,11 @@
+body .out #songCaption, body .out #songGuest {
+ font-size: clamp(32px, 8vw, 152px);
+ line-height: 1;
+ padding-block: .08em;
+}
+.choose-singer .call-singer:enabled {
+ animation: call-singer-v31 .8s ease-in-out infinite alternate;
+}
+@keyframes call-singer-v31 {
+ to { background: #49f582; color: #082315; box-shadow: 0 0 9px #49f582; }
+}

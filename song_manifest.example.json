@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "song_id": "achy-breaky-heart",
+  "title": "Achy Breaky Heart",
+  "source": "OneDrive/480 - BBeat/Achy Breaky Heart",
+  "source_folders": ["Processed Tracks", "Tab"],
+  "media": {"karaoke_video": null, "processed_audio": [], "tabs": []},
+  "performance": {"key": null, "bpm": null, "capo": null},
+  "overlays": {"lyrics": [], "chords": [], "sections": [], "beat_grid_ms": [], "instructions": []},
+  "sync": {"status": "not_connected", "last_verified": null}
+}

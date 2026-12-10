@@ -1,0 +1,13 @@
+#directControlStack { min-width: 0; }
+#stagePrompts { margin-top: 20px; }
+#directPreviewBox { container-type: size; }
+#directPreview { transform-origin: top left; }
+#directPreviewBox #mcStageOverlay {
+  position: absolute;
+  padding: 4cqw;
+}
+#directPreviewBox #mcStageOverlay .warning-message { font-size: 10cqw; }
+#directPreviewBox #mcStageOverlay .rockstar-title { font-size: 16cqw; }
+#directPreviewBox #mcStageOverlay .rockstar-kicker { font-size: 4cqw; }
+#directPreviewBox #mcStageOverlay .rockstar-message { font-size: 5cqw; }
+#stagePrompts > label { display: block; margin-top: 12px; }

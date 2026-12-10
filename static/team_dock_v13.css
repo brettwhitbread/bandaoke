@@ -1,0 +1,20 @@
+body{padding-bottom:calc(var(--dock-height,70px) + 12px)}
+#teamDock{box-sizing:border-box;position:fixed;inset:auto 0 0;z-index:2147483000;padding:6px 10px max(6px,env(safe-area-inset-bottom));color:#faf6ff;background:#181d31;border-top:2px solid #ff72d5;font:14px system-ui}
+#teamDock form{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0}
+#teamDock .preview{flex:1 1 150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#teamDock .sender{width:9ch}#teamDock .message{flex:1 1 120px;min-width:80px}
+#teamDock button,#teamDock input{box-sizing:border-box;background:#252b42;border:1px solid #69738b;border-radius:6px;color:white;padding:6px 9px;font:inherit}
+#teamDock .log{line-height:20px;min-height:60px;max-height:60px;overflow:auto}#teamDock .log > div{overflow-wrap:anywhere}#teamDock .log[hidden]{display:none}
+#teamDock.new{animation:team-arrival .65s ease 4}
+#teamDock .problem[aria-pressed=true]{background:#b91a34;animation:team-problem 1s ease-in-out infinite}
+@keyframes team-arrival{50%{background:#683657}}@keyframes team-problem{50%{background:#e94352;box-shadow:0 0 6px #ff5e68}}
+@media(prefers-reduced-motion:reduce){#teamDock.new{animation-duration:2s;animation-iteration-count:1}#teamDock .problem[aria-pressed=true]{animation:none}}
+#teamDock .problem[aria-pressed=false]{color:#ff737b;border-color:#ff5965}
+#teamDock:has(.problem[aria-pressed=true]){background:rgba(138,14,32,.91);animation:dock-distress 1.2s ease-in-out infinite}
+#teamDock .problem[aria-pressed=true]{color:white;border-color:#ff525c;background:#aa0015;animation:button-distress 1.2s ease-in-out infinite}
+@keyframes dock-distress{50%{background:rgba(225,20,40,.73)}}
+@keyframes button-distress{50%{background:#ff102c;box-shadow:0 0 10px #ff364a}}
+@media(prefers-reduced-motion:reduce){#teamDock:has(.problem[aria-pressed=true]),#teamDock .problem[aria-pressed=true]{animation:none}}
+/* Bandaoke transport V15 */
+
+/* Bandaoke workspace update V25 */

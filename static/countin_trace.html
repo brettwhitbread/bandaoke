@@ -1,0 +1,34 @@
+<!doctype html><meta charset="utf-8"><title>Bandaoke count-in recorder</title>
+<style>body{font:18px system-ui;max-width:700px;margin:3em auto;padding:16px}button{font:inherit;margin:4px;padding:8px}output{display:block;margin:1em 0}</style>
+<h1>Count-in recorder</h1><p>Keep this window open beside the PC Band Leader. Choose a run before loading the song. After bar 3, pause playback and stop the recording.</p>
+<button data-run="pad">Record pad start</button><button data-run="pc">Record PC start</button><button id="stop" disabled>Stop and save CSV</button><output id="status"></output>
+<script>
+const statusBox=document.querySelector('output'),stopButton=document.querySelector('#stop');
+const buttons=[...document.querySelectorAll('[data-run]')];
+let active=null;
+async function poll(run,feed){
+ const musician=feed==='musician',start=performance.now();
+ try{
+  const response=await fetch(musician?'/api/operator/show-remote':'/player79/state',
+   musician?{method:'POST',headers:{'Content-Type':'application/json'},body:'{"action":"flow"}',cache:'no-store'}:{cache:'no-store'});
+  if(!response.ok)throw Error('HTTP '+response.status+(response.status===403?' - sign in to MC on this PC and retry':''));
+  const data=await response.json(),end=performance.now(),f=data.flow||{};
+  if(active!==run)return;
+  run.rows.push([feed,start-run.start,end-start,!!data.flow,f.song??f.id,f.revision,f.transport,f.playing,f.position,f.rate,musician?f.age:data.age,f.renderAge,f.frameAt,'']);
+  statusBox.textContent='Recording '+run.label+' start. '+run.rows.length+' samples. '+run.warning;
+ }catch(e){if(active!==run)return;run.warning=feed+' '+e.message;statusBox.textContent=run.warning;run.rows.push([feed,start-run.start,performance.now()-start,'','','','','','','','','','',e.message]);}
+ if(active===run)setTimeout(()=>{if(active===run)poll(run,feed)},160);
+}
+for(const button of buttons)button.onclick=()=>{
+ active={label:button.dataset.run,start:performance.now(),rows:[],warning:''};buttons.forEach(b=>b.disabled=true);stopButton.disabled=false;
+ for(const feed of ['musician','band_leader'])poll(active,feed);
+};
+stopButton.onclick=()=>{
+ const run=active;active=null;
+ const header='feed,request_ms,round_trip_ms,has_flow,song,revision,transport,playing,position_s,rate,server_age_s,render_age_s,frame_wall_ms,error';
+ const csv=[header,...run.rows.map(row=>row.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(','))].join('\r\n');
+ const url=URL.createObjectURL(new Blob([csv],{type:'text/csv'})),a=document.createElement('a');
+ a.href=url;a.download='Bandaoke-'+run.label+'-start-'+Date.now()+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),60000);
+ buttons.forEach(b=>b.disabled=false);stopButton.disabled=true;statusBox.textContent='Saved '+run.rows.length+' samples.';
+};
+</script>

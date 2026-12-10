@@ -1,0 +1,180 @@
+:root{font-family:system-ui,-apple-system,Segoe UI,Arial,sans-serif;color:#fff;background:#111;--pink:#f25ca6;--yellow:#ffda55;--line:#393333}*{box-sizing:border-box}body{margin:0}header{background:#191619;border-bottom:2px solid var(--yellow);padding:17px max(18px,3vw);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}h1{font-size:clamp(22px,3vw,32px);margin:0;letter-spacing:.02em}h1 span{color:var(--pink)}h2{font-size:19px;margin:0 0 14px;color:var(--yellow)}h3{margin:0 0 10px}small,.muted{color:#aaa}main{max-width:1320px;margin:auto;padding:20px}.grid{display:grid;grid-template-columns:1.5fr 1fr;gap:18px}.panel{border:1px solid #423a40;background:#1c1a1d;border-radius:14px;padding:18px;margin-bottom:16px}.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.between{justify-content:space-between}.item{display:flex;align-items:center;gap:12px;padding:12px 9px;border-bottom:1px solid var(--line)}.item:last-child{border:0}.item .detail{flex:1;min-width:120px}.item .detail b{display:block;font-size:17px}.item .detail small{display:block;margin-top:3px}.num{color:var(--yellow);font-weight:800;width:24px;text-align:center}.button,button{background:#3c333a;color:#fff;border:1px solid #6c5a65;border-radius:9px;padding:11px 14px;cursor:pointer;font-weight:650;font-size:14px}button:hover{background:#58414d}button:disabled{opacity:.3;cursor:default}.primary{background:var(--pink);color:#190c13;border-color:var(--pink)}.gold{background:var(--yellow);color:#221a00;border-color:var(--yellow)}.danger{border-color:#a4515e;color:#ffb9c0}input{width:100%;background:#0e0d0e;color:white;border:1px solid #66555e;border-radius:9px;padding:13px;font:inherit;min-width:0}input:focus{outline:2px solid var(--pink)}label{display:block;color:#ddd;font-size:13px;margin:12px 0 5px}.pill{background:#47333f;color:#ffd2e9;padding:5px 10px;border-radius:20px;font-size:12px;font-weight:700}.performing{background:#3a2431;border:1px solid var(--pink);border-radius:10px;padding:14px;margin-bottom:12px}.completed{opacity:.53}.hidden{display:none!important}.actions{display:flex;gap:5px;flex-wrap:wrap}.actions button{padding:7px 10px}.note{color:#aaa;font-size:13px;line-height:1.5}.msg{min-height:22px;color:var(--yellow);margin-top:9px}a{color:var(--yellow)}.wide{width:100%}.search{margin-bottom:12px}#songSuggestions{max-height:180px;overflow:auto}.suggestion{display:block;width:100%;text-align:left;border-radius:0;border:0;border-bottom:1px solid #333;background:#272327}.out{height:100vh;overflow:hidden;background:#050505;padding:3.5vh 4vw}.out h1{text-align:center;color:var(--pink);font-size:4.3vw}.out .line{border-top:3px solid var(--yellow);margin:2vh 0}.out .outrow{display:grid;grid-template-columns:12% 26% 1fr;align-items:center;gap:15px;min-height:13vh;font-size:2.35vw}.out .outrow strong{color:var(--yellow)}.out .outrow b{color:var(--pink)}@media(max-width:800px){.grid{grid-template-columns:1fr}main{padding:12px}.panel{padding:13px}.item{align-items:flex-start}.actions{justify-content:flex-end}.out .outrow{font-size:3.2vw}}
+/* Version 0.2 */
+.item[draggable="true"]{cursor:grab;touch-action:pan-y}.item.dragging{opacity:.35}.item.drop-target{border-top:3px solid var(--yellow)}.draghandle{font-size:22px;color:var(--yellow);padding:5px;cursor:grab;touch-action:none}.catalog-overlay{position:fixed;inset:0;background:#000c;z-index:1000;display:flex;justify-content:center;align-items:center;padding:12px}.catalog-dialog{width:min(900px,100%);max-height:94vh;overflow:auto;background:#201b20;border:1px solid var(--yellow);border-radius:14px;padding:20px}.catalog-results{max-height:52vh;overflow-y:auto}.catalog-row{display:flex;gap:12px;justify-content:space-between;align-items:center;padding:11px 5px;border-bottom:1px solid #4b4147}.catalog-title{min-width:0;overflow-wrap:anywhere}.catalog-title small{display:block;margin-top:5px}.filter-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:10px}select{background:#151015;color:white;border:1px solid #6c5a65;border-radius:8px;padding:11px;min-width:0}.lineup-entry{padding:11px;border-bottom:1px solid #40353c}.lineup-entry b{color:var(--pink)}.lineup-entry small{display:block;margin-top:3px}.lineup-entry strong{color:var(--yellow);font-size:12px;margin-right:8px}.field-row{display:flex;align-items:end;gap:8px}.field-row input{flex:1}.field-row button{white-space:nowrap}@media(max-width:650px){.filter-grid{grid-template-columns:repeat(2,1fr)}.catalog-dialog{padding:12px}.item{flex-wrap:wrap}.actions{width:100%}}
+
+/* OBS projector readability enhancement: featured NOW/NEXT row only. */
+.out .outrow-featured{min-height:22vh;grid-template-columns:12% 29% minmax(0,1fr);border-bottom:2px solid #735b28;background:linear-gradient(90deg,#24131d 0%,#090609 100%);padding:1.2vh 1vw;border-radius:10px}
+.out .outrow-featured strong{font-size:clamp(26px,3.4vw,72px)}
+.out .outrow-featured b{font-size:clamp(32px,4.7vw,96px);line-height:1.1}
+.out .outrow-featured span{font-size:clamp(25px,3.3vw,68px);line-height:1.15}
+.out .outrow-second{min-height:15vh;border-bottom:1px solid #51424b}
+.out .outrow-second b{font-size:clamp(24px,3vw,62px)}
+.out .outrow-second span{font-size:clamp(22px,2.6vw,54px)}
+.out .outrow b,.out .outrow span{min-width:0;overflow-wrap:anywhere}
+
+.out h1 .brand-white{color:#fff}.out h1 .brand-pink{color:var(--pink)}
+.out{padding-bottom:12vh}.show-code-banner{position:absolute;bottom:0;left:0;width:100%;height:10vh;background:#1b151a;border-top:3px solid var(--yellow);display:flex;align-items:center;justify-content:center;gap:2vw;font-size:clamp(22px,2.3vw,48px);font-weight:800;letter-spacing:.02em}.show-code-banner strong{color:var(--yellow);font-size:clamp(38px,4vw,86px);letter-spacing:.15em}
+.locked-notice{background:#3c1018;border:2px solid #ff5268;color:#ff8797;padding:14px;border-radius:9px;font-weight:800;font-size:18px;margin:14px 0}
+
+/* v1.1: reserve a fixed footer region without obscuring the last queue row. */
+.out{position:relative;display:flex;flex-direction:column;padding-bottom:0}
+.out h1,.out .line{flex-shrink:0}
+.out #rows{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:flex-start;overflow:hidden}
+.out .outrow{flex:1;min-height:0;max-height:13vh;padding:.4vh 0;overflow:hidden}
+.out .outrow-featured{flex:1.7;min-height:0;max-height:21vh;padding:.8vh 1vw}
+.out .outrow-second{flex:1.2;min-height:0;max-height:15vh}
+.show-code-banner{position:relative;flex:0 0 10vh;margin:0 -4vw;width:calc(100% + 8vw)}
+
+/* Public guest QR, embedded locally so the OBS page needs no external QR service. */
+.show-code-banner{justify-content:space-between;padding:0 4vw;gap:2vw}
+.show-code-message{display:flex;align-items:center;justify-content:center;gap:2vw;min-width:0;flex:1}
+.show-qr{height:100%;display:flex;align-items:center;gap:1vw;flex-shrink:0;font-size:clamp(12px,1.15vw,24px);letter-spacing:0;white-space:nowrap}
+.show-qr img{display:block;height:8.5vh;width:8.5vh;object-fit:contain;background:white;border:3px solid white;border-radius:3px}
+@media(max-width:800px){.show-qr div{display:none}.show-code-banner{padding:0 2vw}.show-code-message{font-size:clamp(13px,2vw,25px)}.show-code-banner strong{font-size:clamp(22px,4vw,52px)}}
+
+/* v1.3: audience-readable QR in a dedicated right-side column. */
+.out #rows{width:calc(100% - 270px)}
+.show-code-banner{justify-content:center;padding:0 3vw}
+.show-code-message{flex:1;justify-content:center}
+.show-qr{position:absolute;right:22px;bottom:calc(10vh + 14px);width:230px;height:auto;display:flex;flex-direction:column;gap:9px;align-items:center;justify-content:center;background:#171217;border:2px solid var(--yellow);border-radius:12px;padding:12px 10px 10px;z-index:2;font-size:18px;line-height:1.1;text-align:center}
+.show-qr img{width:220px;height:220px;border:8px solid white;border-radius:4px;image-rendering:pixelated}
+@media(max-width:1100px){.out #rows{width:calc(100% - 230px)}.show-qr{width:205px;right:12px}.show-qr img{width:185px;height:185px}}
+
+/* v1.4: 50% larger QR (330px at 1080p); reserve its own queue column. */
+.out #rows{width:calc(100% - 390px)}
+.show-qr{width:354px;right:18px;padding:12px 10px 10px}
+.show-qr img{width:330px;height:330px;max-width:none;max-height:none}
+@media(max-width:1100px){.out #rows{width:calc(100% - 390px)}.show-qr{width:354px;right:18px}.show-qr img{width:330px;height:330px}}
+
+/* Full-width, stacked output rows; reserve separate space for QR */
+.out #rows{width:100%!important;max-width:none!important;padding-right:380px;min-width:0}
+.out .outrow,.out .outrow-featured,.out .outrow-second{display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;gap:0!important;grid-template-columns:none!important;overflow:hidden!important;padding:.3vh 1vw!important;min-height:0!important;max-height:20vh!important}
+.out .outrow strong{font-size:clamp(13px,1.35vw,26px)!important;line-height:1.15!important}
+.out .outrow b{display:block;width:100%;font-size:clamp(20px,3.1vw,58px)!important;line-height:1.04!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.out .outrow span{display:block;width:100%;font-size:clamp(16px,2.1vw,42px)!important;line-height:1.1!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.out .outrow-featured b{font-size:clamp(24px,3.8vw,72px)!important}
+.out .outrow-featured span{font-size:clamp(19px,2.5vw,46px)!important}
+@media(max-width:1100px){.out #rows{padding-right:380px}}
+
+/* Consolidated output layout: full-width singer/song rows, QR in dedicated corner */
+.out{padding:2vh 2vw!important;position:relative;display:flex;flex-direction:column;height:100vh}
+.out h1{font-size:clamp(30px,4vw,76px)}
+.out #rows{width:100%!important;display:flex;flex-direction:column;gap:.5vh;flex:1;min-height:0;padding-right:0!important}
+.out .outrow,.out .outrow-featured,.out .outrow-second{display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;gap:.15vh!important;width:100%!important;max-height:none!important;min-height:0!important;overflow:hidden!important;padding:.5vh 1vw!important;flex:1!important}
+.out .outrow-featured{flex:1.7!important}.out .outrow-second{flex:1.2!important}
+.out .outrow strong{font-size:clamp(15px,1.6vw,32px);line-height:1.05}
+.out .performer-name{font-weight:850;color:var(--pink);font-size:clamp(24px,3.8vw,72px);line-height:1.04;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.out .song-title{font-size:clamp(20px,2.8vw,55px);line-height:1.08;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.out .outrow-featured .performer-name{font-size:clamp(32px,5vw,96px)}
+.out .show-code-banner{position:static!important;width:auto!important;height:auto!important;flex:0!important;margin:0!important;padding:0!important;background:transparent!important;border:0!important}
+.out .show-qr{position:absolute!important;right:2vw!important;bottom:2vh!important;width:clamp(165px,19vw,330px)!important;height:auto!important;max-height:38vh!important;display:flex!important;flex-direction:column!important;gap:4px!important;background:#171217!important;border:2px solid var(--yellow)!important;padding:8px!important}
+.out .show-qr img{width:min(17vw,260px)!important;height:min(17vw,260px)!important;max-height:25vh!important;object-fit:contain!important}
+.out .show-qr div{display:block!important;font-size:clamp(12px,1.05vw,22px)!important}
+.out .show-qr .qr-code-label strong{font-size:clamp(24px,2.5vw,50px)!important;color:var(--yellow)!important}
+.out .outrow:last-child{padding-right:22vw!important}
+
+/* Round 2: no clipped singer/song names, reserve QR space in lower rows only. */
+.out #rows{width:100%!important;padding-right:0!important;min-width:0!important}
+.out .outrow{box-sizing:border-box!important;overflow:hidden!important;min-width:0!important;align-items:stretch!important;justify-content:center!important}
+.out .outrow .performer-name,.out .outrow .song-title{display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:normal!important;text-overflow:clip!important;overflow:visible!important;line-height:1.04!important;margin:0!important}
+.out .outrow .performer-name{font-size:clamp(18px,3.2vw,58px)!important}
+.out .outrow .song-title{font-size:clamp(17px,2.45vw,45px)!important}
+.out .outrow-featured .performer-name{font-size:clamp(24px,4.4vw,82px)!important}
+.out .outrow:nth-last-child(-n+2){padding-right:min(24vw,390px)!important}
+.out .outrow:last-child{padding-right:min(24vw,390px)!important}
+.out .show-qr{z-index:4!important}
+.row>button,.row>a{margin:3px 6px 3px 0}
+
+/* R3: side-by-side singer and song, independent maximum two-line wrapping. */
+.out #rows{display:grid!important;grid-template-rows:1.55fr 1.2fr repeat(3,1fr)!important;gap:.35vh!important;flex:1!important;min-height:0!important}
+.out .outrow,.out .outrow-featured,.out .outrow-second{display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:stretch!important;flex:initial!important;height:100%!important;min-height:0!important;max-height:none!important;box-sizing:border-box!important;padding:.25vh 1vw!important;gap:.25vh!important}
+.out .outrow-fields{display:grid!important;grid-template-columns:minmax(0,38%) minmax(0,62%)!important;gap:1.4vw!important;align-items:center!important;min-width:0!important;width:100%!important;box-sizing:border-box!important;padding-right:1.4vw!important}
+.out .outrow .performer-name,.out .outrow .song-title{min-width:0!important;max-width:100%!important;width:auto!important;display:-webkit-box!important;-webkit-box-orient:vertical!important;-webkit-line-clamp:2!important;line-clamp:2!important;white-space:normal!important;overflow:hidden!important;overflow-wrap:anywhere!important;word-break:normal!important;text-overflow:clip!important;line-height:1.08!important;max-height:2.16em!important}
+.out .outrow .performer-name{font-size:clamp(18px,2.6vw,50px)!important}
+.out .outrow .song-title{font-size:clamp(17px,2.3vw,44px)!important}
+.out .outrow-featured .performer-name{font-size:clamp(28px,4.0vw,76px)!important}
+.out .outrow-featured .song-title{font-size:clamp(25px,3.2vw,61px)!important}
+.out .outrow-second .performer-name{font-size:clamp(24px,3.2vw,62px)!important}
+.out .outrow-second .song-title{font-size:clamp(21px,2.7vw,52px)!important}
+.out .outrow:nth-last-child(-n+2){padding-right:22vw!important}
+.out .outrow:last-child{padding-right:22vw!important}
+.out .outrow:nth-last-child(-n+2) .outrow-fields{grid-template-columns:minmax(0,38%) minmax(0,62%)!important}
+
+/* R4: aligned singer/song columns, use full projector width. */
+.out #rows{width:100%!important;min-width:0!important;grid-template-rows:1.55fr 1.2fr repeat(3,1fr)!important;gap:.4vh!important}
+.out #rows>.outrow{width:100%!important;min-width:0!important;padding:.45vh 1vw!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:center!important;overflow:hidden!important}
+.out #rows>.outrow .outrow-fields{display:grid!important;grid-template-columns:minmax(0,28%) minmax(0,1fr)!important;column-gap:1.2vw!important;box-sizing:border-box!important;width:100%!important;max-width:100%!important;padding:0!important;margin:0!important;min-width:0!important;align-items:center!important}
+.out #rows>.outrow .performer-name,.out #rows>.outrow .song-title{width:100%!important;min-width:0!important;max-width:100%!important;white-space:normal!important;overflow-wrap:break-word!important;word-break:normal!important;overflow:hidden!important;display:-webkit-box!important;-webkit-line-clamp:2!important;-webkit-box-orient:vertical!important;line-height:1.08!important;max-height:2.16em!important}
+/* QR occupies only the bottom right; upper rows retain the entire width. */
+.out #rows>.outrow:nth-child(-n+3){padding-right:1vw!important}
+.out #rows>.outrow:nth-child(n+4){padding-right:clamp(290px,22vw,390px)!important}
+.out #rows>.outrow:nth-child(n+4) .outrow-fields{grid-template-columns:minmax(0,28%) minmax(0,1fr)!important}
+.out #rows>.outrow strong{align-self:flex-start!important}
+.out #rows>.outrow-featured{background:linear-gradient(90deg,#24131d 0%,#090609 100%)!important}
+
+/* R5: one global singer/song boundary, full width top two, QR clearance bottom three. */
+.out #rows > .outrow { padding-left:1vw!important; padding-right:1vw!important; }
+.out #rows > .outrow:nth-child(n+3) { padding-right:clamp(290px,21vw,390px)!important; }
+.out #rows > .outrow:nth-child(-n+2) { padding-right:1vw!important; }
+.out #rows > .outrow .outrow-fields,
+.out #rows > .outrow:nth-child(n+4) .outrow-fields,
+.out #rows > .outrow:nth-last-child(-n+2) .outrow-fields {
+ display:grid!important;
+ grid-template-columns:minmax(0,19vw) minmax(0,1fr)!important;
+ column-gap:1.1vw!important;
+ width:100%!important;
+ min-width:0!important;
+ padding:0!important;
+ margin:0!important;
+ align-items:center!important;
+}
+.out #rows > .outrow .performer-name,
+.out #rows > .outrow .song-title { min-width:0!important; max-width:100%!important; }
+.out #rows > .outrow-featured {width:100%!important;}
+
+/* R6: QR card and QR image 20% larger than R5, with matching clearance. */
+.out .show-qr{width:clamp(198px,22.8vw,396px)!important;max-height:45.6vh!important;right:2vw!important;bottom:2vh!important;}
+.out .show-qr img{width:min(20.4vw,312px)!important;height:min(20.4vw,312px)!important;max-height:30vh!important;}
+.out #rows > .outrow:nth-child(n+3){padding-right:clamp(340px,25vw,455px)!important;}
+
+/* R7: reserve breathing room for two-line singer names and titles. */
+.out #rows{gap:0.75vh!important;grid-template-rows:1.55fr 1.25fr repeat(3,1fr)!important;}
+.out #rows>.outrow{padding-top:1.1vh!important;padding-bottom:1.25vh!important;box-sizing:border-box!important;}
+.out #rows>.outrow>strong{margin:0 0 .65vh 0!important;line-height:1.1!important;flex-shrink:0!important;}
+.out #rows>.outrow .outrow-fields{min-height:0!important;align-items:center!important;}
+.out #rows>.outrow .performer-name,.out #rows>.outrow .song-title{line-height:1.13!important;max-height:2.26em!important;}
+.out #rows>.outrow:nth-child(n+3) .performer-name{font-size:clamp(17px,2.2vw,39px)!important;}
+
+/* R8: make the 2-line text actually fit within each row, including its label. */
+.out #rows{grid-template-rows:1.65fr 1.4fr repeat(3,1fr)!important;gap:0.7vh!important}
+.out #rows>.outrow{display:grid!important;grid-template-rows:auto minmax(0,1fr)!important;align-content:stretch!important;justify-content:stretch!important;gap:.6vh!important;padding:1vh 1vw 1.35vh!important;min-height:0!important;overflow:hidden!important}
+.out #rows>.outrow>strong{display:block!important;margin:0!important;padding:0!important;line-height:1.1!important;font-size:clamp(13px,1.35vw,25px)!important}
+.out #rows>.outrow .outrow-fields{height:100%!important;min-height:0!important;align-items:center!important;overflow:hidden!important}
+.out #rows>.outrow .performer-name,.out #rows>.outrow .song-title{display:block!important;-webkit-line-clamp:unset!important;line-clamp:unset!important;max-height:none!important;overflow:hidden!important;line-height:1.16!important;overflow-wrap:break-word!important;word-break:normal!important}
+.out #rows>.outrow:nth-child(n+3) .performer-name{font-size:clamp(16px,2vw,36px)!important}
+
+/* R9: shift the common song-column start 10vw right, keeping all five aligned.
+   Top two use the full right edge; upcoming three reserve the enlarged QR. */
+.out #rows > .outrow .outrow-fields,
+.out #rows > .outrow:nth-child(n+4) .outrow-fields,
+.out #rows > .outrow:nth-last-child(-n+2) .outrow-fields {
+  grid-template-columns:minmax(0,29vw) minmax(0,1fr)!important;
+  column-gap:1.1vw!important;
+}
+
+/* Settings control spacing */
+.settings-actions{display:flex;gap:16px;flex-wrap:wrap;align-items:center}
+.settings-actions button{margin:0!important}
+
+/* R12: NOW SINGING singer headline visibly larger than NEXT.
+   Dynamic fitOutput in output.html can shrink to two lines as needed. */
+.out #rows > .outrow-featured .performer-name {font-size:clamp(38px,4.65vw,88px)!important;font-weight:900!important;line-height:1.08!important;}
+.out #rows > .outrow-second .performer-name {font-size:clamp(27px,3.15vw,60px)!important;}
+
+/* Operator navigation tabs */
+nav.operator-tabs{display:flex;align-items:stretch;gap:5px;flex-wrap:wrap;padding:8px 12px 0;border-bottom:2px solid #ff72d5}
+nav.operator-tabs a.tab-link{display:inline-flex;align-items:center;justify-content:center;padding:11px 17px;border:1px solid #6c5265;border-bottom:0;border-radius:10px 10px 0 0;background:#302632;color:#f8edf6;text-decoration:none;font-weight:700;min-height:42px;box-sizing:border-box}
+nav.operator-tabs a.tab-link:hover,nav.operator-tabs a.tab-link:focus-visible{background:#57364e;color:white}
+nav.operator-tabs a.tab-link.active{background:#ff72d5;color:#1c1220;border-color:#ff72d5}
+nav.operator-tabs .tab-actions{margin-left:auto;display:flex;align-items:center;gap:8px;padding-bottom:5px}
+@media(max-width:650px){nav.operator-tabs{gap:3px;padding:6px 5px 0}nav.operator-tabs a.tab-link{padding:10px 9px;font-size:13px}nav.operator-tabs .tab-actions{margin-left:0}}

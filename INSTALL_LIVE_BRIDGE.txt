@@ -1,0 +1,16 @@
+BANDAOKE LIVE SONG BRIDGE — SAFE TEST PATCH
+
+This is a TEST/READ-ONLY integration, NOT a stage-ready playback engine.
+
+1. Stop Bandaoke and make a backup of the working program and its data directory.
+2. Extract this ZIP into the existing Bandaoke folder, preserving the static/ folder.
+3. Do not replace or delete your data folder, database, or song media.
+4. Restart and open Workspace -> Band Leader.
+5. Put Alive in the MC queue as Next; Band Leader should display Alive and the linked saved package's audio files and preparation information.
+6. Open Workspace -> Musician to view the same saved preparation information.
+
+The old Achy Breaky Heart prototype is still available at /prototype for reference but is no longer used for Band Leader/Musician workspace tabs.
+
+This patch does not implement multistem playback, synchronised Flow animation, SQ audio, pitch shifting, or stage-safe performance controls. It only connects queue selection to local song packages and presents their saved data. Do not use it to run a gig.
+
+Files changed: server.py, static/workspace.html. New: static/live_song_bridge.html.

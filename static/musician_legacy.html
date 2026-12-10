@@ -1,0 +1,538 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Bandaoke - Musician</title>
+<style>
+body{background:#101524;color:#fff;font:16px Arial;margin:12px;padding-bottom:112px}
+h1{font-size:1.2em;color:#ff72d5}p{margin:8px 0}
+canvas{display:block;width:100%;height:360px}
+select,button,input{font:inherit;color:inherit;background:#252b42;border:1px solid #69738b;border-radius:5px;padding:5px}
+.controls label,.controls button{display:inline-block;margin:3px 3px 3px 0}
+#queue{white-space:pre-line;margin-top:6px}
+#teamDock{position:fixed;left:0;right:0;bottom:0;background:#181d31;border-top:2px solid #ff72d5;padding:6px 10px;font-size:14px}
+#teamDock input,#teamDock button{margin:2px}#sender{width:86px}#message{width:43%}
+#chatStatus{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#chatLog{max-height:100px;overflow:auto;word-wrap:break-word}
+#problem{color:#ff8b9c;border-color:#ff8b9c}
+#teamDock.new{animation:arrival .65s ease 4;-webkit-animation:arrival .65s ease 4}
+#teamDock.problem{animation:alert 1s infinite;-webkit-animation:alert 1s infinite}
+#teamDock.problem #problem{background:#b91a34;color:white}
+@keyframes arrival{50%{background:#683657}}@-webkit-keyframes arrival{50%{background:#683657}}
+@keyframes alert{50%{background:#622538}}@-webkit-keyframes alert{50%{background:#622538}}
+@media (orientation:landscape) and (max-height:500px){
+ html,body{border-top:0;box-shadow:none}
+ body{box-sizing:border-box;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;
+  height:100vh;height:100dvh;margin:0;padding:2px 5px 30px}
+ #legacyFlow{position:relative;-webkit-flex:1 1 0;flex:1 1 0;min-height:0}
+ #flow{height:100%!important}
+ #status{position:absolute;z-index:1;top:0;left:0;margin:0;padding:1px 4px;
+  max-width:29%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  background:#0b1527;font-size:11px;line-height:14px;pointer-events:none}
+ #upcoming{-webkit-flex:none;flex:none;font-size:50%;line-height:1.15;margin:2px 0 0}
+ #queue{margin-top:0}
+ h1{font-size:16px;margin:0}p{margin:2px 0}
+ .controls label,.controls button{margin:1px 3px 1px 0}
+ select,button,input{padding:2px 4px}
+ #teamDock{padding:0 5px;max-height:48vh;overflow:auto;-webkit-overflow-scrolling:touch}
+ #teamDock:not(.chat-open) #history{margin:0;height:25px;vertical-align:middle}
+ #chatForm{display:inline}
+ #chatStatus{display:inline-block;vertical-align:middle;max-width:65%;cursor:pointer}
+ #teamDock.chat-open #chatForm{display:block}
+ #teamDock:not(.chat-open) #chatForm > :not(#history){display:none}
+ #teamDock.chat-open #chatStatus{display:block}
+ #chatLog{max-height:22vh}
+}
+</style><script id="pad-page-refresh95">
+(function(){
+ function mount(){
+  if(!navigator.maxTouchPoints&&!('ontouchstart' in window)&&!navigator.standalone)return;
+  if(/^(localhost|127\.0\.0\.1|\[::1\])$/i.test(location.hostname))return;
+  var title=document.querySelector('h1');
+  if(!title||document.getElementById('padRefresh95'))return;
+  var row=document.createElement('div');
+  row.className='padRefreshRow95';
+  title.parentNode.insertBefore(row,title);
+  row.appendChild(title);
+  if(row.parentNode.tagName==='DIV'&&row.parentNode.parentNode.tagName==='HEADER')row.parentNode.classList.add('padRefreshHost95');
+  var button=document.createElement('button');
+  button.id='padRefresh95';button.type='button';button.textContent='Refresh';
+  button.setAttribute('aria-label','Refresh this page and reconnect to the show PC');
+  row.appendChild(button);
+  button.onclick=function(){
+   var page=window;
+   try{if(window.top.location.origin===location.origin)page=window.top}catch(e){}
+   var request=new XMLHttpRequest();
+   button.disabled=true;button.textContent='Checking…';
+   function retry(){button.disabled=false;button.textContent='Retry refresh'}
+   request.onload=function(){if(request.status>=200&&request.status<400)page.location.reload();else retry()};
+   request.onerror=request.ontimeout=retry;
+   request.open('GET','/static/layout_v26.css?refresh95='+Date.now(),true);
+   request.timeout=4000;request.send();
+  };
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount);else mount();
+})();
+</script><style>
+.padRefreshRow95{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0;flex:1 1 auto}
+header>.padRefreshHost95{flex:1 1 auto;min-width:0}
+.padRefreshRow95 h1{min-width:0;flex:1 1 auto}
+#padRefresh95{position:static;flex:0 0 auto;margin:0 0 0 auto;padding:4px 9px;min-height:28px;font:600 13px/1.15 sans-serif;white-space:nowrap;touch-action:manipulation}
+</style></head>
+<body><div class="padAccessRow95"><h1>BANDAOKE · MUSICIAN</h1><button type="button" id="padRefresh95" aria-label="Refresh page and reconnect to show PC">Refresh</button><style>
+#padRefresh95{position:static!important;order:99;margin-left:auto!important;flex:0 0 auto;align-self:center;min-height:30px;padding:4px 10px;font:600 13px/1.2 sans-serif;white-space:nowrap;touch-action:manipulation}
+.padAccessRow95{display:flex;align-items:center;gap:8px;justify-content:space-between}
+</style><script>(function(){
+var button=document.getElementById('padRefresh95');
+if(/^(localhost|127\.0\.0\.1|\[::1\])$/i.test(location.hostname)){button.parentNode.removeChild(button);return}
+button.onclick=function(){
+ var page=window;
+ try{if(window.top.location.origin===location.origin)page=window.top}catch(e){}
+ var req=new XMLHttpRequest();
+ button.disabled=true;button.textContent='Checking…';
+ function retry(){button.disabled=false;button.textContent='Retry refresh'}
+ req.onload=function(){if(req.status>=200&&req.status<400)page.location.reload();else retry()};
+ req.onerror=req.ontimeout=retry;
+ req.open('GET',location.pathname+location.search+(location.search?'&':'?')+'refresh95='+Date.now(),true);
+ req.timeout=4000;req.send();
+};
+})();</script></div>
+<div class="controls">
+<label>Instrument <select id="instrument"></select></label>
+<label>View <select id="legacyView95"></select></label>
+<label>Bars <select id="barCount"><option>3</option><option>4</option><option selected>6</option><option>8</option><option>12</option></select></label>
+<button type="button" id="fontDown" aria-label="Smaller flow font">A−</button>
+<button type="button" id="fontUp" aria-label="Larger flow font">A+</button>
+<span id="key"></span>
+</div><div id="legacyFlow"><p id="status" role="status">Waiting for Band Leader…</p><canvas id="flow"></canvas></div>
+<section id="upcoming"><strong>Next four songs</strong><div id="queue">Waiting for Band Leader…</div></section>
+<aside id="teamDock" aria-label="Team chat">
+<div id="chatStatus" role="status">Connecting to team chat…</div>
+<form id="chatForm">
+<button type="button" id="history" aria-expanded="false">Team chat</button>
+<button type="button" id="problem" aria-pressed="false">PROBLEM</button>
+<input id="sender" value="Musician" maxlength="32" required aria-label="Your name">
+<input id="message" maxlength="240" placeholder="Message the team" aria-label="Team message">
+<button type="submit" id="send">Send</button>
+</form><div id="chatLog" role="log" style="display:none"></div></aside>
+<script>
+(function () {
+ function byId(id) { return document.getElementById(id); }
+ var status = document.getElementById('status'), select = document.getElementById('instrument');
+ var keyLabel = document.getElementById('key'), canvas = document.getElementById('flow'), ctx = canvas.getContext('2d');
+ var baseKey, frame, trackList = [], bars = [], lyrics = [], chords = [], notes = [], chart, identity, loading, ticket = 0, display, duration, barSpan = 2;
+ var font = 220, fontBase = 8, lastFrameAt = 0, lyricLayout, layoutKey = '';
+ byId('fontDown').onclick = function () { font = Math.max(200,font-20); };
+ byId('fontUp').onclick = function () { font = Math.min(500,font+20); };
+ var raf = window.requestAnimationFrame || window.webkitRequestAnimationFrame || function (fn) { setTimeout(fn, 33); };
+ function clock() { return window.performance && performance.now ? performance.now() : Date.now(); }
+ function list(value) { return Array.isArray(value) ? value : []; }
+ function call(path, data, callback) {
+  var request = new XMLHttpRequest();
+  request.open(data ? 'POST' : 'GET', path, true);
+  request.timeout = 5000;
+  request.onload = function () {
+   var reply;
+   try { reply = JSON.parse(request.responseText); } catch (error) {}
+   callback(request.status === 200 ? reply : null, reply && reply.error);
+  };
+  request.onerror = request.ontimeout = function () { callback(); };
+  if (data) request.setRequestHeader('Content-Type', 'application/json');
+  request.send(data ? JSON.stringify(data) : null);
+ }
+ function timing(tempo) {
+  var base = {beat:0,time:Number(tempo.anchor)||0}, pins = [base], meter = Number(tempo.meter)||4;
+  [-1,1].forEach(function (direction) {
+   var previous = base;
+   list(tempo.pins).filter(function (pin) { return direction*pin.beat > 0 && typeof pin.beat === 'number' && isFinite(pin.beat) && typeof pin.time === 'number' && isFinite(pin.time); })
+   .sort(function (a,b) { return direction*(a.beat-b.beat); }).forEach(function (pin) {
+    var gap = (pin.time-previous.time)/(pin.beat-previous.beat);
+    if (gap >= .20 && gap <= 2) { pins.push(pin); previous = pin; }
+   });
+  });
+  pins.sort(function (a,b) { return a.beat-b.beat; });
+  return {
+   beat: function (beat) {
+    if (pins.length === 1) return base.time+beat*60/(Number(tempo.bpm)||120);
+    var left = 0, right = pins.length-1;
+    while (right-left > 1) {
+     var mid = Math.floor((left+right)/2);
+     if (beat <= pins[mid].beat) right = mid; else left = mid;
+    }
+    var a = pins[left], b = pins[right];
+    return a.time+(beat-a.beat)*(b.time-a.time)/(b.beat-a.beat);
+   },
+   bar: function (bar) {
+    if (bar < 1) return bar*meter;
+    var beat = 0, last = 1, count = meter;
+    list(tempo.meterChanges).some(function (change) {
+     if (change.bar >= bar) return true;
+     beat += (change.bar-last)*count; last = change.bar; count = change.beats;
+     return false;
+    });
+    return beat+(bar-last)*count;
+   }
+  };
+ }
+ function field(object, keys) {
+  for (var i=0;i<keys.length;i++) if (object[keys[i]] !== undefined && object[keys[i]] !== null) return object[keys[i]];
+  return null;
+ }
+ function timeOf(event) {
+  var value = field(event,['timeOverride','time','seconds','start','startTime','t','timestamp']);
+  return value === null || value === '' ? NaN : Number(value);
+ }
+
+ function readLegacyFlow95() {
+  try { return JSON.parse(localStorage.getItem('bandaoke.musician.flow-selection')) || {}; }
+  catch (error) { return {}; }
+ }
+ function saveLegacyFlow95(key, value) {
+  var state = readLegacyFlow95();
+  state[key] = value;
+  try { localStorage.setItem('bandaoke.musician.flow-selection', JSON.stringify(state)); } catch (error) {}
+ }
+ var view95 = byId('legacyView95'), pdfChords95 = [];
+ view95.onchange = function () { saveLegacyFlow95('view', view95.value); };
+ function chooseTrack() {
+  var track = trackList[select.selectedIndex] || {};
+
+  chords = track.pdf95 ? pdfChords95 : [];
+  var modes = track.pdf95 ? [['Chords','chords']] : [['Notes','notes']];
+  if (list(track.notes || track.events).some(function (note) { return note.fret != null; })) modes.unshift(['Tab','tab']);
+  view95.options.length = 0;
+  modes.forEach(function (mode) { view95.add(new Option(mode[0],mode[1])); });
+  var wanted = readLegacyFlow95().view;
+  if (modes.some(function (mode) { return mode[1] === wanted; })) view95.value = wanted;
+  var scale = track.trackBars == null ? 1 : Number(track.trackBars);
+  var source = track.tabBars == null ? (track.barCorrection==='two-to-one'?2:1) : Number(track.tabBars);
+  var mapped = scale >= 1 && scale <= 5 && scale % 1 === 0 && source >= 1 && source <= 5 && source % 1 === 0;
+  notes = list(track.notes || track.events).map(function (note) {
+   var beat = field(note,['beat','start_beats','startBeat']), time = timeOf(note);
+   var rawBeat = Number(beat), offset = Number(track.kvStartBar);
+   if ((note.timeOverride == null || note.timeOverride === '' || !isFinite(Number(note.timeOverride))) &&
+       beat !== null && beat !== '' && isFinite(rawBeat)) {
+    time = chart.beat((mapped ? rawBeat*scale/source+(isFinite(offset)?offset:0) : rawBeat)+(Number(track.beatOffset)||0));
+   }
+   return {time:time, note:note.note, midi:field(note,['midi','pitch']), fret:note.fret, string:field(note,['string','string_name','stringName'])};
+  }).filter(function (note) { return isFinite(note.time); }).sort(function(a,b){return a.time-b.time;});
+ }
+
+ select.onchange = function () {
+  var item = trackList[select.selectedIndex];
+  if (item) saveLegacyFlow95('channel', item.showOutput.id);
+  chooseTrack();
+ };
+ function prepare(song) {
+  var project = song.project || song.preparation || song.details || {};
+  if (typeof project === 'string') project = JSON.parse(project);
+  baseKey = project.songKey || song.base_key || song.key || project.base_key || project.baseKey || project.key || '';
+  chart = timing(project.tempo || {});
+  lyrics = []; lyricLayout = null;
+  list((project.lyrics || {}).sections).forEach(function (section) {
+   list(section.words).forEach(function (word) {
+    var time = field(word,['time','timeOverride','start','startTime']);
+    var label = String(field(word,['text','word','lyric','label']) || '').trim();
+    if (time !== null && time !== '' && isFinite(Number(time)) && label) {
+     lyrics.push({time:Number(time)+(Number(project.lyrics.offset)||0),text:label});
+    }
+   });
+  });
+  lyrics.sort(function (a,b) { return a.time-b.time; });
+  pdfChords95 = list((project.rhythmGuitar || project.chords || {}).pins).map(function (chord) {
+   return {time:timeOf(chord),text:field(chord,['chord','label','text'])};
+  }).filter(function (chord) { return isFinite(chord.time) && chord.text; })
+   .sort(function (a,b) { return a.time-b.time; });
+  var flow = project.gpInstrumentFlow || project.gp_instrument_flow || project.instrumentFlow || {};
+  trackList = flow.tracks || project.gpTracks || project.instrumentTracks || [];
+  if (!Array.isArray(trackList)) trackList = Object.keys(trackList).map(function (name) { return trackList[name]; });
+  trackList = trackList.filter(function (track) {
+   return track.showOutput && track.showOutput.id && list(track.notes || track.events).some(function (note) {
+    return track.percussion || note.fret != null;
+   });
+  });
+  var pdf = project.rhythmGuitar;
+  if (pdf && pdf.showOutput && pdf.showOutput.id && pdfChords95.length) {
+   trackList.push({showOutput:pdf.showOutput, pdf95:true});
+  }
+  var bank = project.outputChannels, wanted = readLegacyFlow95().channel;
+  if (Array.isArray(bank)) trackList = trackList.filter(function (track) {
+   return bank.some(function (channel) { return channel.id === track.showOutput.id; });
+  });
+  select.options.length = 0;
+  trackList.forEach(function (track, i) {
+   var channel = Array.isArray(bank) && bank.filter(function (item) { return item.id === track.showOutput.id; })[0];
+   select.add(new Option(channel ? channel.name : track.showOutput.name, i));
+   if (track.showOutput.id === wanted) select.selectedIndex = i;
+  });
+  if (!trackList.length) select.add(new Option('No channels with assigned notation', ''));
+  chooseTrack();
+  duration = Math.max(Number(song.duration)||Number(project.duration)||0,
+   lyrics.length ? lyrics[lyrics.length-1].time+5 : 0);
+  chords.concat(notes).forEach(function (item) { if (isFinite(item.time)) duration=Math.max(duration,item.time+5); });
+  if (!duration) duration = 300;
+  bars = [];
+  var spans = [], signatures = {};
+  list((project.tempo || {}).meterChanges).forEach(function (change) {
+   signatures[change.bar] = change.beats+'/'+(change.unit||4);
+  });
+  for (var bar=-2;bar<=2000;bar++) {
+   var first = chart.bar(bar), next = chart.bar(bar+1), time = chart.beat(first), beats = [];
+   if (time > duration+8) break;
+   for (var beat=first+1;beat<next;beat++) beats.push(chart.beat(beat));
+   if (bar === 1 && bars.length && bars[bars.length-1].time === time) bars.pop();
+   bars.push({time:time,text:(bar === 1 ? 'BAR 0 / 1' : 'BAR '+bar)+(signatures[bar]?'  '+signatures[bar]:''),beats:beats});
+   if (bar > 0 && next > first) spans.push(chart.beat(next)-time);
+  }
+  spans.sort(function (a,b) { return a-b; });
+  barSpan = spans[Math.floor(spans.length/2)] || 2;
+  status.textContent = song.title || song.name || 'Musician';
+ }
+var padReport=(function(){
+ var song='',ready=null,start=null,first=null,last=null,gaps=[],was=false,origin=null,source=null,bpm=null,box=null;
+ function show(){
+  if(!box){box=document.createElement('div');box.style.cssText='position:fixed;bottom:2px;right:2px;z-index:2147483647;background:#111;color:white;font:12px monospace;padding:4px;white-space:pre;pointer-events:none';document.body.appendChild(box);}
+  var delta=function(t){return t==null?'waiting':Math.round(t-start)+' ms'};
+  var beats=function(v){return origin==null||v==null||!bpm?'?':((v-origin)*bpm/60).toFixed(2)};
+  box.textContent='Pad start trace  (first playing reply = 0 ms)'+
+   '\nArrangement '+delta(ready)+' | First moving frame '+delta(first)+
+   '\nFirst reply position '+source.toFixed(3)+' s | '+beats(source)+' beats from start*'+
+   '\nReply gaps (ms) '+gaps.join(', ');
+ }
+ return {
+  reply:function(id,playing,pos,tempo){
+   if(!id)return;
+   var now=Date.now();
+   if(song!==String(id)){song=String(id);ready=start=first=last=origin=null;was=false;gaps=[];}
+   if(playing&&!was){start=now;first=null;last=now;source=Number(pos);bpm=Number(tempo);gaps=[];show();}
+   else if(playing&&was&&now-start<=5000&&gaps.length<16){gaps.push(now-last);last=now;show();}
+   was=!!playing;
+  },
+  ready:function(){ready=Date.now();if(start!==null)show();},
+  frame:function(pos,min){if(!was||first!==null||start===null)return;origin=min;if(pos<=min+.001)return;first=Date.now();show();}
+ };
+})();
+ function poll() {
+  var sent = clock();
+  call('/api/operator/show-remote', {action:'flow'}, function (reply) {
+   var anchor = reply && reply.flow;
+   var now = clock();
+   if (!reply || !anchor || !anchor.song) {
+    if (frame && now-lastFrameAt < 2000) { setTimeout(poll,220); return; }
+    byId('queue').textContent = 'Waiting for Band Leader…';
+    frame = display = null; identity = loading = null; ticket++;
+    notes = lyrics = chords = bars = []; select.options.length = 0;
+    status.textContent = 'Waiting for Band Leader…'; keyLabel.textContent = '';
+   } else {
+    lastFrameAt = now;padReport.reply(anchor.song,anchor.playing,anchor.position,anchor.bpm);
+    byId('queue').textContent = anchor.queue || 'No upcoming songs';
+    anchor.received = (now+sent)/2-(Number(anchor.age)||0)*1000;
+    frame = anchor;
+    var wanted = anchor.song+'|'+anchor.revision;
+    if (wanted !== identity && wanted !== loading) {
+     var requestTicket = ++ticket;
+     loading = wanted; identity = null;
+     notes = lyrics = chords = bars = []; select.options.length = 0;
+     status.textContent = 'Loading song…';
+     call('/api/operator/musician-song?id='+encodeURIComponent(anchor.song), null, function (payload) {
+      if (requestTicket !== ticket) return;
+      loading = null;
+      if (payload && payload.song && (payload.song.id == null || String(payload.song.id) === String(anchor.song))) {
+       try { prepare(payload.song); identity = wanted;padReport.ready(); } catch (error) { status.textContent = 'Could not read the arrangement'; }
+      } else status.textContent = 'Waiting for the song arrangement…';
+     });
+    }
+   }
+   setTimeout(poll, 220);
+  });
+ }
+ function firstVisible(items, time) {
+  var low = 0, high = items.length;
+  while (low < high) {
+   var mid = Math.floor((low+high)/2);
+   if (items[mid].time < time) low = mid+1; else high = mid;
+  }
+  return low;
+ }
+ function render() {
+  var w = canvas.clientWidth, h = canvas.clientHeight;
+  if (canvas.width !== w) canvas.width = w;
+  if (canvas.height !== h) canvas.height = h;
+  var compact = window.matchMedia('(orientation:landscape) and (max-height:500px)').matches;
+  var minHeight = compact ? h : 360;
+  var size = font*fontBase/100*(compact ? .7 : 1);
+  var notesTop = Math.ceil(size*2.2), lineGap = Math.ceil(size*1.12);
+  var lyricsTop = notesTop+6*lineGap+10, lyricGap = Math.ceil(size*1.25);
+  var scale = w/(Number(byId('barCount').value)*barSpan), playhead = w*.30;
+  if (frame && w && identity === frame.song+'|'+frame.revision) {
+   ctx.font = size+'px Arial';
+   var layout = w+'|'+scale+'|'+size;
+   if (!lyricLayout || layout !== layoutKey) {
+    layoutKey = layout;
+    var ends = [], maxWidth = 0;
+    lyricLayout = lyrics.map(function (word) {
+     var x = word.time*scale, lane = 0, width = ctx.measureText(word.text).width;
+     while (ends[lane] > x) lane++;
+     ends[lane] = x+width+6;
+     maxWidth = Math.max(maxWidth,width);
+     return {time:word.time,text:word.text,lane:lane};
+    });
+    lyricLayout.lanes = ends.length;
+    lyricLayout.maxWidth = maxWidth;
+   }
+   h = compact ? minHeight : Math.max(minHeight,lyricsTop+Math.max(3,lyricLayout.lanes)*lyricGap+8);
+   if (canvas.height !== h || canvas.style.height !== h+'px') { canvas.style.height = h+'px'; canvas.height = h; }
+   var now = Math.min(clock(),lastFrameAt+2000), rate = Number(frame.rate)||1, revision = identity+'|'+frame.transport;
+   var minimum = isFinite(Number(frame.preRoll)) && frame.preRoll != null ? Number(frame.preRoll) : bars[0].time;
+   function limit(position) { return Math.max(minimum,Math.min(duration,position)); }
+   var target = Number(frame.position);
+   if (frame.playing) target += Math.min(2,Math.max(0,(now-frame.received)/1000))*rate;
+   target = limit(target-(Number(frame.pad)||0)*rate/1000);
+   var elapsed = display ? (now-display.now)/1000 : 0;
+   if (frame.playing && display && display.revision === revision && elapsed >= 0 && elapsed < .25) {
+    var predicted = limit(display.position+elapsed*rate), error = target-predicted;
+    target = limit(predicted+Math.max(-.25*rate,Math.min(.25*rate,error))*elapsed);
+   }
+   display = frame.playing ? {position:target,now:now,revision:revision} : null;
+   ctx.fillStyle = '#0b1527'; ctx.fillRect(0,0,w,h);
+   ctx.font = size+'px Arial';
+   padReport.frame(target,minimum);
+   function x(time) { return playhead+(time-target)*scale; }
+   function visible(items, margin, draw) {
+    var left = target-(playhead+margin)/scale, right = target+(w-playhead)/scale;
+    for (var i=firstVisible(items,left);i<items.length && items[i].time<=right;i++) draw(items[i],x(items[i].time));
+   }
+   ctx.font = 'bold 14px Arial';
+   visible(bars,100,function (bar,px) {
+    ctx.fillStyle = '#485c7c'; ctx.fillRect(Math.round(px),0,1,h);
+    ctx.fillStyle = '#263852';
+    bar.beats.forEach(function (beat) { ctx.fillRect(Math.round(x(beat)),20,1,h-20); });
+    ctx.fillStyle = '#b9ccee'; ctx.fillText(bar.text,px+4,15);
+   });
+   ctx.font = size+'px Arial';
+   ctx.fillStyle = '#3b5472';
+   var track = trackList[select.selectedIndex] || {};
+   var bass = /bass/i.test(track.instrument || track.name || track.label || '');
+   var strings = track.percussion ? track.strings : bass ? ['G','D','A','E'] : ['E','B','G','D','A','E'];
+   strings.forEach(function (name,i) { ctx.fillRect(0,notesTop+i*lineGap, w,1); });
+   ctx.fillStyle = '#586782'; ctx.fillRect(0,lyricsTop-5,w,1);
+   ctx.fillStyle = '#ff96db';
+   visible(chords,100,function (item,px) { if (item.text) ctx.fillText(item.text,px,notesTop-5); });
+   ctx.fillStyle = '#d8ebff';
+   var names = ['C','C#','D','Eb','E','F','F#','G','Ab','A','Bb','B'];
+   visible(notes,70,function (note,px) {
+    var pitch = note.midi === null ? NaN : Number(note.midi)+(Number(frame.key)||0);
+    var label = isFinite(pitch) ? names[(pitch%12+12)%12]+(Math.floor(pitch/12)-1) : note.note;
+    var row = track.percussion ? strings.indexOf(note.string) : Number(note.string)-1;
+    if (!isFinite(row) || row < 0 || row >= strings.length) {
+     row = strings.indexOf(String(note.string).toUpperCase().charAt(0));
+     if (row < 0) row = isFinite(pitch) ? (pitch%strings.length+strings.length)%strings.length : 0;
+    }
+    if (track.percussion) label = note.note;
+    else if (view95.value === 'tab' && note.fret != null) label = String(note.fret);
+    if (label) ctx.fillText(label,px,notesTop+row*lineGap+size*.35);
+   });
+   ctx.fillStyle = '#fff';
+   visible(lyricLayout,lyricLayout.maxWidth,function (word,px) { ctx.fillText(word.text,px,lyricsTop+(word.lane+1)*lyricGap); });
+   ctx.fillStyle = '#fface8'; ctx.fillRect(playhead,0,2,h);
+   var pitchClass = {'C':0,'C#':1,'Db':1,'D':2,'Eb':3,'D#':3,'E':4,'F':5,'F#':6,'Gb':6,'G':7,'Ab':8,'G#':8,'A':9,'Bb':10,'A#':10,'B':11};
+   var match = /^([A-G][#b]?)(.*)$/.exec(baseKey);
+   var key = match ? ['C','C#','D','Eb','E','F','F#','G','Ab','A','Bb','B'][((pitchClass[match[1]]+(Number(frame.key)||0))%12+12)%12]+match[2] : '';
+   var label = (key?'Key '+key+' · ':'')+(frame.bpm||'')+' BPM';
+   if(keyLabel.textContent!==label)keyLabel.textContent=label;
+  } else {
+   if (h !== minHeight) { canvas.style.height = minHeight+'px'; canvas.height = minHeight; h = minHeight; }
+   ctx.fillStyle = '#0b1527'; ctx.fillRect(0,0,w,h);
+  }
+  raf(render);
+ }
+ var dock = byId('teamDock'), chatStatus = byId('chatStatus'), log = byId('chatLog');
+ var chatRows = [], lastMessage, generation, lastSignature = '', token, sending = false, chatVersion = 0, sendError = '';
+ function acceptChat(data) {
+  if (!data || !Array.isArray(data.messages)) return false;
+  if (generation !== data.generation) {
+   generation = data.generation;
+   lastMessage = null;
+   lastSignature = '';
+  }
+  var tail = data.messages[data.messages.length-1], newest = tail ? tail.id : 0;
+  if (lastMessage != null && newest > lastMessage) {
+   dock.classList.remove('new');
+   void dock.offsetWidth;
+   dock.classList.add('new');
+  }
+  if (newest !== lastMessage) {
+   chatRows = data.messages.map(function (entry) { return entry.sender+' · '+entry.text; });
+   log.textContent = '';
+   data.messages.forEach(function (message) {
+    var row = document.createElement('div');
+    row.textContent = message.sender+' · '+message.text;
+    log.appendChild(row);
+   });
+   log.scrollTop = log.scrollHeight;
+  }
+  lastMessage = newest;
+  updateChatLine();
+  byId('problem').setAttribute('aria-pressed',String(data.problem_active === true));
+  if (data.problem_active === true) dock.classList.add('problem'); else dock.classList.remove('problem');
+  return true;
+ }
+ function updateChatLine() {
+  var text = chatRows[chatRows.length-1];
+  if (chatStatus.textContent !== (sendError || text || 'No messages yet')) {
+   chatStatus.textContent = sendError || text || 'No messages yet';
+  }
+ }
+ function messageToken() {
+  var crypto = window.crypto || window.msCrypto, values = new Uint8Array(16), result = '';
+  if (crypto && crypto.getRandomValues) crypto.getRandomValues(values);
+  else for (var i=0;i<values.length;i++) values[i] = Math.floor(Math.random()*256);
+  for (var j=0;j<values.length;j++) result += ('0'+values[j].toString(16)).slice(-2);
+  return result;
+ }
+ function sendChat(toggle) {
+  if (sending) return;
+  var input = byId('message'), sender = byId('sender').value.trim();
+  var message = toggle ? 'PROBLEM' : input.value.trim();
+  if (!sender || !message) { (sender ? input : byId('sender')).focus(); return; }
+  if (generation == null) {
+   chatStatus.textContent = 'Connecting to team chat. Try again in a moment.';
+   return;
+  }
+  var signature = JSON.stringify([generation,sender,message,toggle]);
+  if (signature !== lastSignature) { lastSignature = signature; token = messageToken(); }
+  sending = byId('send').disabled = byId('problem').disabled = true;
+  chatVersion++;
+  call('/api/operator/team-chat',{sender:sender,text:message,problem:toggle,toggle_problem:toggle,token:token,generation:generation},function (data,error) {
+   sending = byId('send').disabled = byId('problem').disabled = false;
+   sendError = '';
+   if (acceptChat(data)) {
+    if (!toggle && input.value.trim() === message) input.value = '';
+    lastSignature = '';
+   } else {
+    chatStatus.textContent = sendError = error || 'Send failed. Tap Send or PROBLEM to retry.';
+   }
+  });
+ }
+ byId('chatForm').onsubmit = function (event) { event.preventDefault(); sendChat(false); };
+ byId('problem').onclick = function () { sendChat(true); };
+ byId('history').onclick = function () {
+  var open = log.style.display === 'none';
+  log.style.display = open ? 'block' : 'none';
+  if (open) dock.classList.add('chat-open'); else dock.classList.remove('chat-open');
+  this.setAttribute('aria-expanded',String(open));
+  this.textContent = open ? 'Close chat' : 'Team chat';
+  log.scrollTop = log.scrollHeight;
+ };
+ chatStatus.onclick = function () { byId('history').click(); };
+ function pollChat() {
+  if (sending) { setTimeout(pollChat,1000); return; }
+  var version = chatVersion;
+  call('/api/operator/team-chat',null,function (data) {
+   if (version === chatVersion && !acceptChat(data) && !sendError) chatStatus.textContent = 'Team chat offline';
+   setTimeout(pollChat,1000);
+  });
+ }
+ pollChat();
+ poll();
+ raf(render);
+}());
+</script>
+<script src="/static/control_help95.js" defer></script>
+<script src="/musician/aux2.js"></script></body></html>

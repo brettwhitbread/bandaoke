@@ -1,0 +1,56 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bandaoke • OBS 1080p</title><link rel="stylesheet" href="/static/qr_v24.css"><link rel="stylesheet" href="/static/qr_v26.css"><link rel="stylesheet" href="/static/qr_v27.css"><link rel="stylesheet" href="/static/qr_v29.css"><link rel="stylesheet" href="/static/style.css"><div class="out"><h1><span class="brand-white">BANDAOKE</span> <span class="brand-pink">ROCKSTAR EXPERIENCE</span></h1><div class="line"></div><div id="rows"></div><div class="show-code-banner"><div class="show-qr"><img alt="Scan to request a song" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAASgAAAEoAQAAAADDfFG0AAABrUlEQVR4nO1ZMY7DMAwjD/n/l3kDJV+ULh0OkQZpieESKEHYNG1R+KJ+vgEtalGLWtSrqAsA6LEICBQIQGe2hddU1AXAmsBqeQxRZ3Yu+y69rJXlusnGUHIs+za9XJRAAWB8+3hNRRW9BDBsq8g1ln2bXqEOYecCQZ3Zuey79IqjkKIIgIJ4Zlt4TUWVfWe3B0SvskZeo1EECZLKLIFIYQQ3T5SKZXQSamQuZbAwYCr7rvVFASIFkM5eAqT4ZTj7V1HHprym7PFyVM0oNpd9k16x8872s3vlVAuv4SiR3n9yYiUVF6P1+1KZ772Y7GOyTrc70VT2vf6Vt+2P43Es+9Z8n28UEPxh2tdY9l0oRXxABAo83gxns38dRVAgpXNSRmnPx0ddAKCavXyLFLV+/1HMC5ATqo/HGAL7vvqs+j7h8OoXsNyXm+/vVfpDoFOEpcow1sJrNkqSbFw6RyP+Xi6Gs38T9egPRacjN2M6/lT2zSjS+cuK5XWyn9cgVOkP3fq12Y/c9VWr9IciRBCCOx9cv39U7Q9ZpjgeW3lNRdW+7Bv/uKhFLWpR/4P6BUdltFv0oj2qAAAAAElFTkSuQmCC"><div>SCAN TO REQUEST SONG</div><div class="qr-code-label">SHOW CODE <strong id="showCode">----</strong></div></div></div></div><script>
+// OBS output is deliberately read-only and independent of MC login.
+const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function refresh(){
+ try{
+  const response=await fetch('/api/lineup',{cache:'no-store'});
+  if(!response.ok)throw Error('Lineup unavailable (HTTP '+response.status+')');
+  const s=await response.json();
+  document.getElementById("showCode").textContent=s.show_code||"----";
+  const list=[...(s.performing||[]),...(s.waiting||[])].slice(0,5);
+  const root=document.getElementById('rows');root.replaceChildren();
+  list.forEach((x,i)=>{
+   const row=document.createElement('div');row.className='outrow'+(i===0?' outrow-featured':(i===1?' outrow-second':''));
+   row.innerHTML=`<strong>${i===0?(s.performing.length?'NOW SINGING':'NEXT'):(i===1&&s.performing.length?'NEXT':'UPCOMING')}</strong><div class="outrow-fields"><div class="performer-name">${esc(x.singer)}</div><div class="song-title">${esc(x.song)}</div></div>`;
+   root.append(row);
+  });
+  requestAnimationFrame(fitOutput);
+  if(!list.length)root.innerHTML='<div class="outrow"><strong>WELCOME</strong><b>Be the rockstar!</b><span>Choose your song and join the show</span></div>';
+ }catch(e){console.warn('Bandaoke OBS lineup refresh:',e.message)}
+}
+function fitOutput(){
+ // Measure available space *inside* each row after the label and padding.
+ // Use !important for dynamic sizes because older stylesheet rules use !important.
+ document.querySelectorAll('.outrow').forEach(row=>{
+  const fields=row.querySelector('.outrow-fields');
+  if(!fields)return;
+  for(const el of fields.querySelectorAll('.performer-name,.song-title')){
+   el.style.removeProperty('font-size');
+   const computed=getComputedStyle(el);
+   const base=parseFloat(computed.fontSize);
+   const available=Math.max(18,fields.clientHeight-4);
+   const minimum=12;
+   for(let size=base;size>=minimum;size-=1){
+    el.style.setProperty('font-size',size+'px','important');
+    // Two lines maximum, AND both lines must fit within the actual row height.
+    const lh=parseFloat(getComputedStyle(el).lineHeight);
+    const fitsHeight=el.scrollHeight<=Math.min(available,lh*2+2);
+    const fitsWidth=el.scrollWidth<=el.clientWidth+2;
+    if(fitsHeight&&fitsWidth)break;
+   }
+  }
+ });
+}
+window.addEventListener('resize',()=>requestAnimationFrame(fitOutput));
+refresh();setInterval(refresh,2000);
+</script>
+<script src="/static/control_help95.js" defer></script>
+</html>
+
+<!-- Bandaoke workspace update V24 -->
+
+<!-- Bandaoke workspace update V26 -->
+
+<!-- Bandaoke workspace update V27 -->
+
+<!-- Bandaoke workspace update V29 -->

@@ -1,0 +1,5 @@
+.out .show-qr{width:fit-content!important;min-width:0!important;max-height:none!important;gap:3px!important;padding:4px!important;border-width:1px!important;border-radius:7px!important}
+.out .show-qr img{border:1px solid white!important;border-radius:1px!important}
+.out .show-qr .qr-code-label strong{font-size:clamp(32px,4.2vw,78px)!important;line-height:1!important}
+.camera-qr{position:absolute!important;inset:0!important;height:100%!important;padding:0!important;background:none!important;pointer-events:none!important}
+.camera-qr .show-qr{top:2vh!important;bottom:auto!important}

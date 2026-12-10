@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bandaoke Song Library</title>
+<link rel="stylesheet" href="/static/style.css">
+<style>
+table { width: 100%; text-align: left; border-collapse: collapse }
+th, td { padding: .55rem; border-bottom: 1px solid #394056 }
+.library-table { overflow-x: auto }
+</style>
+</head>
+<body>
+<header><h1>BANDAOKE <span>SONG LIBRARY</span></h1></header>
+<main>
+<section class="panel">
+<label for="library-search">Search songs</label>
+<input id="library-search" type="search">
+<p id="library-status" role="status">Loading songs…</p>
+<div class="library-table"><table>
+<thead><tr><th scope="col">Song</th><th scope="col">Genre</th><th scope="col">Decade</th><th scope="col">Vocal</th><th scope="col">Difficulty</th><th scope="col">Status</th></tr></thead>
+<tbody id="library-rows"></tbody>
+</table></div>
+</section>
+</main>
+<script src="/static/library83.js"></script>
+
+<script src="/static/control_help95.js" defer></script>
+</body>
+</html>

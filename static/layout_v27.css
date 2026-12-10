@@ -1,0 +1,35 @@
+/* Bandaoke workspace update V27 */
+/* Keep operator pages aligned with MC Control's left and top edges. */
+html.bandaoke-operator body{margin:0!important;padding:0!important;max-width:none!important}
+html.bandaoke-operator body>header:not(.bar){box-sizing:border-box;width:100%;margin:0 0 12px!important;padding:17px max(18px,3vw)!important;min-height:0!important;border-bottom:2px solid #ffda55!important;background:#191619!important}
+html.bandaoke-operator body>header h1{margin:0!important;font:700 clamp(22px,3vw,32px)/1.2 system-ui,sans-serif!important;letter-spacing:.02em;color:#fff!important}
+html.bandaoke-operator body>header h1 span{color:#f25ca6!important}
+/* The workspace navigation is the single, centered button row. */
+body>header.bar{justify-content:center!important}
+body>header.bar>.brand{display:none!important}
+body>header.bar>nav.tabs{flex:0 1 auto!important;justify-content:center!important;overflow:visible!important;flex-wrap:wrap!important}
+body>header.bar>nav.tabs button{margin:0!important}
+/* Direct output has a full 16:9 preview and a visible hide/show control. */
+#directLayout{align-items:stretch!important}
+#directChoices{align-content:flex-start;justify-content:flex-start;gap:8px;min-width:0}
+#directChoices button{flex:0 0 auto;white-space:nowrap}
+#directPreviewBox[hidden]{display:none!important}
+#directLayout.preview-hidden{grid-template-columns:1fr!important}
+#directPreviewBox{min-height:190px;padding-top:0!important;aspect-ratio:16/9;height:auto}
+#directPreview{position:absolute;inset:0}
+/* Let the on-stage transport controls fill the space beside singer details. */
+#onStageActions{width:100%;align-items:stretch}
+#onStageActions #mcPlayback{flex:1 1 auto!important;width:100%;min-width:0!important}
+#mcPlayback fieldset{flex:1 1 0!important;min-width:0}
+#mcPlayback fieldset button{flex:1 1 0!important;min-width:48px}
+/* Keep Camera controls left and readable at narrow browser sizes. */
+body:has(#player)>header{display:flex;justify-content:flex-start;align-items:center;flex-wrap:wrap;gap:8px}
+body:has(#player)>header strong{margin:0 12px 0 0!important;white-space:nowrap}
+body:has(#player)>header button{flex:0 0 auto;order:2}
+body:has(#player)>header #status{margin-left:auto;order:3;min-width:180px;text-align:right}
+.camera-title{color:#f25ca6!important}
+.camera-live{color:#ffc46a!important}
+@media(max-width:720px){body:has(#player)>header #status{margin-left:0;text-align:left;order:4;width:100%}}
+/* The video pane starts at the first stem and spans only the prepared track area. */
+#videoDock{bottom:auto!important;overflow:hidden}
+#videoDock img{width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:contain!important;flex:1 1 auto;min-height:0}

@@ -1,0 +1,7 @@
+/* Compact matching Camera and Song Output QR panel. */
+.output-video-qr div.show-qr{top:5px!important;right:5px!important;bottom:auto!important;width:clamp(158px,18.24vw,317px)!important;max-height:36.5vh!important;gap:0!important;padding:2px!important;border:2px solid #ffda55!important;box-sizing:border-box!important}
+.output-video-qr div.show-qr img{width:min(16.32vw,250px)!important;height:min(16.32vw,250px)!important;max-height:24vh!important;border:3px solid #fff!important;box-sizing:content-box!important}
+.output-video-qr div.show-qr>div{margin:0!important;line-height:1.02!important}
+.output-video-qr div.show-qr>div:first-of-type{margin-top:2px!important;font-size:clamp(10px,1vw,19px)!important}
+.output-video-qr div.show-qr .qr-code-label{margin-top:3px!important;padding:0!important;line-height:1!important}
+.output-video-qr div.show-qr .qr-code-label strong{font-size:clamp(21px,2.7vw,50px)!important;line-height:1!important}
