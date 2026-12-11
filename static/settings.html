@@ -79,6 +79,7 @@
   <h2>Show PC</h2>
   <button type="button" data-power="restart">Restart Bandaoke</button>
   <button type="button" data-power="shutdown">Shut down Bandaoke</button>
+  <button type="button" data-power="open_control">Open Supervisor</button>
   <p role="status" aria-live="polite"></p>
 </section>
 <script>
@@ -104,18 +105,34 @@
     try {
       const current = await inspect();
       if (!current.managed) throw Error(current.message || 'Start the supervised Bandaoke launcher first.');
+      if (action === 'open_control') {
+        const response = await fetch(endpoint, {method:'POST', headers:{'Content-Type':'application/json'},
+          body:JSON.stringify({action:'open_control'})});
+        const result = await response.json();
+        if (!response.ok) throw Error(result.error || 'Supervisor control could not be opened.');
+        status.textContent = 'Opening Bandaoke Supervisor control.';
+        return;
+      }
       const question = action === 'restart' ? 'Restart Bandaoke now?' : 'Shut down Bandaoke now?';
       if (!confirm(current.warning ? current.warning + '\n\n' + question : question)) return;
+      let requestedAction = action;
+      if (action === 'shutdown' && confirm('Also shut down the Bandaoke Supervisor after the server stops?\n\nChoose OK to shut down both. Choose Cancel to leave the Supervisor running.')) {
+        requestedAction = 'shutdown_supervisor';
+      }
       const response = await fetch(endpoint, {method:'POST', headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({action, acknowledged_warning:current.warning})});
+        body:JSON.stringify({action:requestedAction, acknowledged_warning:current.warning})});
       const result = await response.json();
       if (!response.ok) throw Error(result.error || result.warning || 'The command was not accepted.');
       accepted = true;
       status.textContent = action === 'restart'
         ? 'Restarting Bandaoke. The supervised window will close and reopen when ready.'
-        : 'Shutting down Bandaoke. Use Bandaoke Control to start it again.';
+        : requestedAction === 'shutdown_supervisor'
+          ? 'Shutting down Bandaoke and the Supervisor.'
+          : 'Shutting down Bandaoke. The Supervisor will remain available.';
     } catch (error) { status.textContent = error.message || 'Supervisor unavailable. Open Bandaoke Control.'; }
-    finally { if (!accepted) buttons.forEach(button => button.disabled = false); }
+    finally {
+      if (!accepted) buttons.forEach(button => button.disabled = false);
+    }
   }
   inspect().then(current => {
     panel.hidden = false;

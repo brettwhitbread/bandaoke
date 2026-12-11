@@ -215,7 +215,7 @@ def serve(handler, root, namespace):
         return handler.send(409, {"error": "Start Bandaoke with START_BANDAOKE_SUPERVISED first."})
     try:
         data = _body(handler)
-        action = {"shutdown": "stop", "restart": "restart", "stop": "stop", "open_browser": "open_browser"}.get(data.get("action"))
+        action = {"shutdown": "stop", "shutdown_supervisor": "stop_exit", "restart": "restart", "stop": "stop", "open_browser": "open_browser", "open_control": "open_control"}.get(data.get("action"))
         if action is None:
             raise ValueError("Unknown supervisor command.")
         code, body = _proxy("/command", {"action": action,

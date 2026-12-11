@@ -7,6 +7,7 @@ import json
 import logging
 from logging.handlers import RotatingFileHandler
 import os
+from pathlib import Path
 import secrets
 import socket
 import threading
@@ -17,6 +18,62 @@ import uuid
 from .locking import InstanceLock
 from .manager import Manager, LifecycleError
 from .protocol import atomic_json, read_json
+
+
+def open_control_window(manager):
+    """Open the installed Supervisor controller without exposing its control token."""
+    if os.name != 'nt':
+        raise LifecycleError('Open Supervisor is available on the Windows show PC.')
+    launcher = manager.config.app_root.parent / 'CONTROL_BANDAOKE.vbs'
+    if not launcher.is_file():
+        raise LifecycleError('CONTROL_BANDAOKE.vbs was not found beside the Bandaoke folder.')
+    os.startfile(str(launcher))
+
+
+def prompt_workspace_close():
+    """Ask after the managed workspace is closed; True means stop server + supervisor."""
+    if os.name != 'nt':
+        return False
+    import ctypes
+    MB_YESNO = 0x00000004
+    MB_ICONQUESTION = 0x00000020
+    MB_SETFOREGROUND = 0x00010000
+    MB_TOPMOST = 0x00040000
+    IDYES = 6
+    result = ctypes.windll.user32.MessageBoxW(
+        None,
+        'The Bandaoke workspace was closed.\n\nShut down the Bandaoke server and Supervisor too?',
+        'Bandaoke Workspace Closed',
+        MB_YESNO | MB_ICONQUESTION | MB_SETFOREGROUND | MB_TOPMOST,
+    )
+    return result == IDYES
+
+
+def mark_intentional_exit(manager, daemon_id, reason):
+    """Best-effort UI signal; failure must never prevent a real shutdown."""
+    try:
+        atomic_json(manager.config.state_dir / 'intentional_exit.json', {
+            'schema_version': 1,
+            'root_id': manager.config.root_id,
+            'daemon_id': daemon_id,
+            'reason': str(reason),
+            'timestamp': time.time(),
+        })
+        return True
+    except Exception:
+        return False
+
+
+def workspace_prompt_error(message):
+    if os.name != 'nt':
+        return
+    import ctypes
+    MB_OK = 0x00000000
+    MB_ICONERROR = 0x00000010
+    MB_SETFOREGROUND = 0x00010000
+    MB_TOPMOST = 0x00040000
+    ctypes.windll.user32.MessageBoxW(None, str(message), 'Bandaoke Supervisor',
+                                    MB_OK | MB_ICONERROR | MB_SETFOREGROUND | MB_TOPMOST)
 
 
 class ControlServer(ThreadingHTTPServer):
@@ -86,10 +143,30 @@ def make_handler(manager, token, daemon_id):
                     state = manager.status()
                     if state['state'] != 'stopped' or state['operation']:
                         raise LifecycleError('Stop Bandaoke before exiting its supervisor.')
+                    mark_intentional_exit(manager, daemon_id, 'controller_exit')
                     self.reply(202, {'accepted': True})
                     threading.Thread(target=self.server.shutdown, daemon=True).start()
                     return
-                result = manager.request(data.get('action'), acknowledge=data.get('acknowledge', ''),
+                action = data.get('action')
+                if action == 'open_control':
+                    open_control_window(manager)
+                    return self.reply(202, {'accepted': True, 'opened': True})
+                if action == 'stop_exit':
+                    result = manager.request('stop', acknowledge=data.get('acknowledge', ''))
+                    def exit_when_stopped():
+                        deadline = time.monotonic() + manager.config.shutdown_timeout + 15
+                        while time.monotonic() < deadline:
+                            state = manager.status()
+                            if state.get('state') == 'stopped' and not state.get('operation'):
+                                mark_intentional_exit(manager, daemon_id, 'stop_exit')
+                                self.server.shutdown()
+                                return
+                            if state.get('state') in ('failed', 'recovery_needed') and not state.get('operation'):
+                                return
+                            time.sleep(.1)
+                    threading.Thread(target=exit_when_stopped, daemon=True, name='stop-and-exit-supervisor').start()
+                    return self.reply(202, result)
+                result = manager.request(action, acknowledge=data.get('acknowledge', ''),
                                          force=data.get('force') is True)
                 return self.reply(202, result)
             except LifecycleError as exc:
@@ -145,9 +222,54 @@ def serve(config):
         manager.recover()
         done = threading.Event()
 
+        workspace_prompt_lock = threading.Lock()
+
+        def handle_workspace_close():
+            if not workspace_prompt_lock.acquire(blocking=False):
+                return
+            try:
+                if not prompt_workspace_close():
+                    return
+                accepted = False
+                last_error = None
+                for _ in range(2):
+                    state = manager.status()
+                    try:
+                        manager.request('stop', acknowledge=state.get('warning', ''))
+                        accepted = True
+                        break
+                    except LifecycleError as exc:
+                        last_error = exc
+                        time.sleep(.15)
+                if not accepted:
+                    workspace_prompt_error('Bandaoke could not be shut down automatically.\n\n' + str(last_error or 'Open Bandaoke Supervisor for recovery.'))
+                    return
+                deadline = time.monotonic() + manager.config.shutdown_timeout + 15
+                while time.monotonic() < deadline:
+                    state = manager.status()
+                    if state.get('state') == 'stopped' and not state.get('operation'):
+                        mark_intentional_exit(manager, daemon_id, 'workspace_close')
+                        control.shutdown()
+                        return
+                    if state.get('state') in ('failed', 'recovery_needed') and not state.get('operation'):
+                        workspace_prompt_error('Bandaoke shutdown did not complete. The Supervisor has been left running for recovery.')
+                        return
+                    time.sleep(.1)
+                workspace_prompt_error('Bandaoke shutdown timed out. The Supervisor has been left running for recovery.')
+            finally:
+                workspace_prompt_lock.release()
+
         def monitor():
+            previous_browser = manager.status().get('browser_running') is True
             while not done.wait(.25):
                 manager.tick()
+                state = manager.status()
+                browser_now = state.get('browser_running') is True
+                if (previous_browser and not browser_now and state.get('state') == 'running'
+                        and not state.get('operation') and state.get('server_ready')):
+                    threading.Thread(target=handle_workspace_close, daemon=True,
+                                     name='workspace-close-prompt').start()
+                previous_browser = browser_now
 
         thread = threading.Thread(target=monitor, daemon=True, name='bandaoke-monitor')
         thread.start()

@@ -45,7 +45,7 @@ class Manager:
             'state': 'stopped', 'server_ready': False, 'browser_running': False,
             'server_pid': None, 'instance': None, 'warning': '', 'operation': None,
             'error': '', 'message': 'Bandaoke is stopped.', 'root_id': config.root_id,
-            'app_port': config.server_port, 'version': '1.0.0-rc2',
+            'app_port': config.server_port, 'version': '1.2.0-settings-lifecycle-rc1',
             'crash_restarts': 0, 'log_directory': str(config.state_dir / 'logs'),
         }
         config.state_dir.mkdir(parents=True, exist_ok=True)

@@ -1,4 +1,4 @@
 """Bandaoke Supervisor: independent application lifecycle management."""
 
-__version__ = '1.0.0-rc2'
+__version__ = '1.2.1-settings-lifecycle-rc2'
 
